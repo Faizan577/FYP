@@ -573,6 +573,8 @@ class _MyNurseryScreenState extends State<MyNurseryScreen>
                 return OrderCard(
                   order: order,
                   isOwnerView: true,
+                  onAccept: () => _updateOrderStatus(order, 'Accepted'),
+                  onReject: () => _updateOrderStatus(order, 'Cancelled'),
                   onMarkReady: () =>
                       _updateOrderStatus(order, 'Ready for Pickup'),
                   onMarkCompleted: () => _updateOrderStatus(order, 'Completed'),

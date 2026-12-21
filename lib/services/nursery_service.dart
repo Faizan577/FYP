@@ -7,11 +7,15 @@ import '../models/nursery.dart';
 import '../models/plant.dart';
 import '../models/plant_order.dart';
 import 'database_service.dart';
+import 'admin_sync_service.dart';
 import 'nursery_dao.dart';
 
 class NurseryService {
-  NurseryService({DatabaseService? databaseService})
-      : _dao = NurseryDao(databaseService ?? DatabaseService());
+  NurseryService({
+    DatabaseService? databaseService,
+    AdminSyncService? adminSync,
+  })  : _dao = NurseryDao(databaseService ?? DatabaseService()),
+        _adminSync = adminSync ?? AdminSyncService();
 
   static const _nurseriesKey = 'baghbani.nurseries';
   static const _plantsKey = 'baghbani.plants';
@@ -20,6 +24,7 @@ class NurseryService {
   static const _defaultWishlist = ['plant_1', 'plant_4'];
 
   final NurseryDao _dao;
+  final AdminSyncService _adminSync;
   Future<void>? _initializing;
 
   // Seed sample nurseries in Pakistan
@@ -366,22 +371,44 @@ class NurseryService {
 
   Future<Nursery?> getUserNursery(String userId) async {
     await _ensureInitialized();
-    return _dao.getUserNursery(userId);
+    final nursery = await _dao.getUserNursery(userId);
+    if (nursery != null) {
+      await _adminSync.syncNurseries([nursery]);
+    }
+    return nursery;
   }
 
   Future<void> registerNursery(Nursery nursery) async {
     await _ensureInitialized();
     await _dao.registerNursery(nursery);
+    await _adminSync.syncNurseries([nursery]);
   }
 
   Future<void> updateNurseryStatus(String nurseryId, String status) async {
     await _ensureInitialized();
     await _dao.updateNurseryStatus(nurseryId, status);
+    final nursery = await _dao.getNurseryById(nurseryId);
+    if (nursery != null) {
+      await _adminSync.syncNurseries([nursery]);
+    }
   }
 
   Future<void> updateNursery(Nursery nursery) async {
     await _ensureInitialized();
     await _dao.updateNursery(nursery);
+    await _adminSync.syncNurseries([nursery]);
+  }
+
+  Future<Nursery?> refreshNurseryApproval(Nursery nursery) async {
+    await _ensureInitialized();
+    final status = await _adminSync.nurseryApprovalStatus(nursery.id);
+    if (status == null ||
+        !{'Pending', 'Approved', 'Rejected'}.contains(status)) {
+      return nursery;
+    }
+    final updated = nursery.copyWith(approvalStatus: status);
+    await _dao.updateNursery(updated);
+    return updated;
   }
 
   Future<List<Plant>> getAllPlants() => getPlants();
@@ -404,16 +431,19 @@ class NurseryService {
   Future<void> addPlant(Plant plant) async {
     await _ensureInitialized();
     await _dao.addPlant(plant);
+    await _adminSync.syncPlants([plant]);
   }
 
   Future<void> updatePlant(Plant plant) async {
     await _ensureInitialized();
     await _dao.updatePlant(plant);
+    await _adminSync.syncPlants([plant]);
   }
 
   Future<void> deletePlant(String plantId) async {
     await _ensureInitialized();
     await _dao.deletePlant(plantId);
+    await _adminSync.deletePlant(plantId);
   }
 
   Future<List<PlantOrder>> getAllOrders() async {
@@ -424,21 +454,33 @@ class NurseryService {
   Future<void> placeOrder(PlantOrder order) async {
     await _ensureInitialized();
     await _dao.placeOrder(order);
+    await _adminSync.syncOrders([order]);
   }
 
   Future<List<PlantOrder>> getOrdersForUser(String userId) async {
     await _ensureInitialized();
+    final remoteOrders = await _adminSync.getMyOrders();
+    if (remoteOrders != null) {
+      await _dao.syncOrders(remoteOrders);
+    }
     return _dao.getOrdersForUser(userId);
   }
 
   Future<List<PlantOrder>> getOrdersForNursery(String nurseryId) async {
     await _ensureInitialized();
+    final remoteOrders = await _adminSync.getNurseryOrders();
+    if (remoteOrders != null) {
+      await _dao.syncOrders(
+        remoteOrders.where((order) => order.nurseryId == nurseryId).toList(),
+      );
+    }
     return _dao.getOrdersForNursery(nurseryId);
   }
 
   Future<void> updateOrderStatus(String orderId, String newStatus) async {
     await _ensureInitialized();
     await _dao.updateOrderStatus(orderId, newStatus);
+    await _adminSync.updateOrderStatus(orderId, newStatus);
   }
 
   Future<List<String>> getWishlist(String userId) async {
@@ -509,7 +551,7 @@ class NurseryService {
     String? pickupNotes,
   }) async {
     await _ensureInitialized();
-    return _dao.checkoutCart(
+    final orders = await _dao.checkoutCart(
       userId: userId,
       buyerName: buyerName,
       buyerPhone: buyerPhone,
@@ -517,6 +559,8 @@ class NurseryService {
       paymentMethod: paymentMethod,
       pickupNotes: pickupNotes,
     );
+    await _adminSync.syncOrders(orders);
+    return orders;
   }
 
   Future<void> close() => _dao.close();

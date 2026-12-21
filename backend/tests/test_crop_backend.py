@@ -13,6 +13,7 @@ import httpx
 import pandas as pd
 
 from app import main
+from app.plant_health import PlantHealthAnalyzer
 from app.prediction import CropRecommender
 from app.weather import (
     WeatherServiceError,
@@ -39,7 +40,7 @@ async def test_lifespan():
         patch.object(
             main.PlantRecommendationService, "load", return_value=object()
         ),
-        patch.object(main.PlantHealthAnalyzer, "load", return_value=object()),
+        patch.object(PlantHealthAnalyzer, "load", return_value=object()),
     ):
         async with main.lifespan(main.app):
             yield

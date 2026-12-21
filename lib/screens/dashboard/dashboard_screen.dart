@@ -24,6 +24,7 @@ import '../nursery/plant_details_screen.dart';
 import '../nursery/wishlist_screen.dart';
 import '../profile/profile_screen.dart';
 import '../../models/plant.dart';
+import '../../services/admin_sync_service.dart';
 import '../../services/nursery_service.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -319,6 +320,7 @@ class _HomeTab extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 26),
+          const _MarketplaceStatsCard(),
 
           // 🌾 FARM Section Card matching Figma (node 3:830)
           _SectionContainer(
@@ -535,6 +537,71 @@ class _HomeTab extends StatelessWidget {
       MaterialPageRoute<void>(builder: (_) => const TreeIntroScreen()),
     );
   }
+}
+
+class _MarketplaceStatsCard extends StatefulWidget {
+  const _MarketplaceStatsCard();
+
+  @override
+  State<_MarketplaceStatsCard> createState() => _MarketplaceStatsCardState();
+}
+
+class _MarketplaceStatsCardState extends State<_MarketplaceStatsCard> {
+  final _adminSync = AdminSyncService();
+  late Future<Map<String, int>?> _counts;
+
+  @override
+  void initState() {
+    super.initState();
+    _counts = _adminSync.dashboardCounts();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Map<String, int>?>(
+      future: _counts,
+      builder: (context, snapshot) {
+        final counts = snapshot.data;
+        if (counts == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 20),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _stat(context.tr('Nurseries'), counts['nurseries'] ?? 0),
+                _stat(context.tr('Plants'), counts['plants'] ?? 0),
+                _stat(
+                    context.tr('Pickup orders'), counts['pickup_orders'] ?? 0),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _stat(String label, int value) => Column(
+        children: [
+          Text(
+            value.toString(),
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(label,
+              style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+        ],
+      );
 }
 
 class _NurseryEntryTile extends StatefulWidget {

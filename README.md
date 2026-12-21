@@ -11,25 +11,28 @@ Baghbani is a single-account Flutter app for agriculture, gardening, nurseries a
    ```powershell
    Set-Location backend
    python -m pip install -r requirements.txt
-   python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+   python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
    ```
 
    The first startup downloads the plant-health model and may take a while.
    Wait for the server to finish startup, then confirm
    `http://localhost:8000/docs` opens.
-3. In a second terminal, run `flutter pub get` and `flutter run`.
-
-Flutter Web uses `http://localhost:8000` for plant health by default. The
-Android emulator uses `http://10.0.2.2:8000`. For a physical Android device,
-set both API URLs to the computer's LAN address, for example:
+3. Connect the Android device over USB with USB debugging enabled, then run:
 
 ```powershell
-flutter run `
-  --dart-define=CROP_RECOMMENDATION_API_BASE_URL=http://192.168.1.10:8000 `
-  --dart-define=PLANT_HEALTH_API_BASE_URL=http://192.168.1.10:8000
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb devices
+& $adb reverse tcp:8000 tcp:8000
+flutter pub get
+flutter run --dart-define=BACKEND_BASE_URL=http://localhost:8000
 ```
 
-Replace `192.168.1.10` with the development machine's LAN IP.
+`adb devices` should show the connected device. The reverse mapping lets the
+phone reach the laptop's local FastAPI server through `localhost`; no Wi-Fi
+address is needed. Reapply the reverse command after reconnecting the device.
+If Android SDK is installed elsewhere, update `$adb` to that `platform-tools`
+directory. Android debug builds allow cleartext HTTP for this local
+development URL only.
 
 ## Crop recommendations on Android
 
@@ -49,19 +52,32 @@ Gradle property. The key is injected by Gradle and should not be committed.
 Restrict it to this app's Android package (`com.baghbani.baghbani`) and
 the signing certificate used by your build.
 
-The default API URL (`http://10.0.2.2:8000`) is for the Android emulator. For a
-physical Android device, use the development machine's LAN address and keep
-both devices on the same network:
+For the Android emulator, use `http://10.0.2.2:8000` instead. For physical
+Android development, use the USB reverse mapping above. Add the Maps key as
+usual:
 
 ```powershell
 $env:MAPS_API_KEY = "your-restricted-android-maps-key"
-flutter run --dart-define=CROP_RECOMMENDATION_API_BASE_URL=http://192.168.1.10:8000
+flutter run --dart-define=BACKEND_BASE_URL=http://localhost:8000
 ```
 
-Replace `192.168.1.10` with the machine's LAN IP. The development Android build
-allows cleartext HTTP for local testing; production deployments should use
-HTTPS. The backend API contract and OpenAPI docs are available in
+The backend API contract and OpenAPI docs are available in
 `backend/README.md` and at `/docs`.
+
+## Admin Portal
+
+The functional admin portal is served by the FastAPI backend at
+`http://localhost:8000/admin`. Configure `ADMIN_BOOTSTRAP_EMAIL` and
+`ADMIN_BOOTSTRAP_PASSWORD` before starting the backend; see
+[`backend/README.md`](backend/README.md) for setup, Flutter API URL configuration,
+data sync behavior, and production security requirements.
+
+The portal's central SQLite database is separate from each device's local
+database. Existing accounts sync on their next successful sign-in, and genuine
+land listings sync when their owner next opens the Community listings flow.
+Legacy records remain on-device. Sample listings are excluded from admin data.
+Farmer counts come from owner-linked farmer profiles; roles not explicitly
+recorded by the app are shown as unavailable rather than inferred.
 
 ## Current scope
 

@@ -14,11 +14,15 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.cors import CORSMiddleware
 
 from app.prediction import CropRecommender
-from app.plant_health import PlantHealthAnalyzer, router as plant_health_router
+from app.plant_health import (
+    initialize_plant_health,
+    router as plant_health_router,
+)
 from app.plant_recommendation import (
     PlantRecommendationService,
     router as plant_recommendation_router,
 )
+from app.admin_portal import initialize_admin_database, router as admin_router
 from app.satellite_analysis.router import router as satellite_analysis_router
 from app.weather import WeatherServiceError, fetch_weather
 
@@ -109,11 +113,12 @@ class RecommendationResponse(BaseModel):
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     """Load model artifacts once per application process."""
+    initialize_admin_database()
     application.state.recommender = CropRecommender.load(MODEL_DIR)
     application.state.plant_recommender = PlantRecommendationService.load(
         PLANT_DATASET_PATH
     )
-    application.state.plant_health_analyzer = PlantHealthAnalyzer.load()
+    initialize_plant_health(application)
     yield
 
 
@@ -129,6 +134,7 @@ app = FastAPI(
 app.include_router(satellite_analysis_router)
 app.include_router(plant_recommendation_router)
 app.include_router(plant_health_router)
+app.include_router(admin_router)
 
 cors_origins = [
     origin.strip()
@@ -143,7 +149,7 @@ if cors_origins or cors_origin_regex:
         CORSMiddleware,
         allow_origins=cors_origins,
         allow_origin_regex=cors_origin_regex or None,
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["Content-Type", "Authorization"],
     )
 

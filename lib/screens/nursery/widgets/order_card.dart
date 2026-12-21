@@ -8,18 +8,24 @@ class OrderCard extends StatelessWidget {
     super.key,
     required this.order,
     this.isOwnerView = false,
+    this.onAccept,
+    this.onReject,
     this.onMarkReady,
     this.onMarkCompleted,
   });
 
   final PlantOrder order;
   final bool isOwnerView;
+  final VoidCallback? onAccept;
+  final VoidCallback? onReject;
   final VoidCallback? onMarkReady;
   final VoidCallback? onMarkCompleted;
 
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'ready for pickup':
+        return AppColors.secondary;
+      case 'accepted':
         return AppColors.secondary;
       case 'completed':
         return AppColors.primary;
@@ -34,6 +40,8 @@ class OrderCard extends StatelessWidget {
   Color _getStatusBg(String status) {
     switch (status.toLowerCase()) {
       case 'ready for pickup':
+        return AppColors.soft;
+      case 'accepted':
         return AppColors.soft;
       case 'completed':
         return AppColors.nurseryTint;
@@ -238,14 +246,13 @@ class OrderCard extends StatelessWidget {
                 if (order.status == 'Pending') ...[
                   Expanded(
                     child: ElevatedButton.icon(
-                      onPressed: onMarkReady,
-                      icon: const Icon(Icons.notifications_active_outlined,
-                          size: 16),
-                      label: Text(context.tr('Ready for Pickup'),
+                      onPressed: onAccept,
+                      icon: const Icon(Icons.check_circle_outline, size: 16),
+                      label: Text(context.tr('Accept Order'),
                           style: const TextStyle(
                               fontSize: 12.5, fontWeight: FontWeight.w700)),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.secondary,
+                        backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -255,25 +262,37 @@ class OrderCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: onMarkCompleted,
-                    icon: const Icon(Icons.check_circle_outline_rounded,
-                        size: 16),
-                    label: Text(context.tr('Completed'),
-                        style: const TextStyle(
-                            fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: onReject,
+                      icon: const Icon(Icons.close, size: 16),
+                      label: Text(context.tr('Reject')),
                     ),
                   ),
-                ),
+                ],
+                if (order.status == 'Accepted' ||
+                    order.status == 'Ready for Pickup')
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: order.status == 'Accepted'
+                          ? onMarkReady
+                          : onMarkCompleted,
+                      icon: Icon(order.status == 'Accepted'
+                          ? Icons.notifications_active_outlined
+                          : Icons.check_circle_outline_rounded),
+                      label: Text(context.tr(order.status == 'Accepted'
+                          ? 'Ready for Pickup'
+                          : 'Completed')),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ],

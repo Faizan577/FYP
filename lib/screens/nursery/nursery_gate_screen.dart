@@ -41,7 +41,11 @@ class _NurseryGateScreenState extends State<NurseryGateScreen> {
     }
 
     try {
-      final nursery = await _service.getUserNursery(email);
+      final storedNursery = await _service.getUserNursery(email);
+      final nursery = storedNursery == null
+          ? null
+          : await _service.refreshNurseryApproval(storedNursery) ??
+              storedNursery;
       if (!mounted) return;
 
       if (nursery == null) {
@@ -51,8 +55,7 @@ class _NurseryGateScreenState extends State<NurseryGateScreen> {
           MaterialPageRoute<void>(
               builder: (_) => const RegisterNurseryScreen()),
         );
-      } else if (nursery.isPending) {
-        // Application pending approval
+      } else if (!nursery.isApproved) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute<void>(

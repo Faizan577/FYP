@@ -41,8 +41,61 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -m model.train_model
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+$env:ADMIN_BOOTSTRAP_EMAIL = "admin@example.com"
+$env:ADMIN_BOOTSTRAP_PASSWORD = "use-a-unique-password-of-at-least-12-characters"
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
+
+### Admin Portal
+
+The portal is served by the existing FastAPI backend at
+`http://localhost:8000/admin`. Before starting the API, configure
+`ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` in the process
+environment; there is no built-in admin account. The first configured
+administrator is provisioned as a superadmin. Admin accounts and portal data
+are stored in the central SQLite database at `backend/data/admin.sqlite3` by
+default; override it with `ADMIN_DATABASE_PATH`.
+
+For local development on a physical Android device, connect it over USB with
+USB debugging enabled, then run the following from the project root:
+
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb devices
+& $adb reverse tcp:8000 tcp:8000
+flutter run --dart-define=BACKEND_BASE_URL=http://localhost:8000
+```
+
+For the Android emulator use `http://10.0.2.2:8000` instead. Existing local
+accounts are copied on the owner's next successful sign-in; their genuine
+land listings sync the next time they open the Community listing flow.
+Device-local records remain in
+place. Sample listings are excluded. Admin moderation is stored centrally and
+is applied to marketplace results when the app can reach the backend.
+
+The mobile profile schema has no general role field. Farmer status is derived
+from the real, owner-linked farmer profiles and syncs when a profile is added
+or the farmer directory is opened. Gardener and landowner role totals remain
+unavailable unless the app provides explicit records; they are not inferred
+from private contacts or interactions.
+This service uses a separate environment-provisioned admin identity because
+the existing mobile sign-in is device-local and has no admin role. It does not
+expose user passwords to the portal.
+
+The local database remains the mobile app's source of truth. Existing sessions
+must sign in once before their profile can be synchronized; the password is
+sent only to the configured backend (use HTTPS outside local development) and
+stored there as a PBKDF2 hash. Local password recovery performed while signed
+out cannot update the central credential mirror. Those users can continue
+using local authentication, but central sync remains unavailable until a
+secure central recovery flow is integrated.
+Suspension is enforced on sign-in and session restoration when the backend is
+reachable; the local-first app can continue offline.
+
+For production, serve the backend over HTTPS, set `ADMIN_COOKIE_SECURE=1`, use
+a strong secret-managed bootstrap password, and restrict network access to the
+admin endpoint. Do not use the development HTTP URLs or credentials in
+production.
 
 By default, training reads `backend/dataset/original_ground_truth_dataset.xlsx`
 and requests the historical NASA POWER data needed for training. Completed

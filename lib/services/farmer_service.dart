@@ -4,16 +4,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/farmer.dart';
 import '../models/hiring_request.dart';
+import 'admin_sync_service.dart';
 import 'community_dao.dart';
 import 'database_service.dart';
 
 class FarmerService {
   FarmerService({DatabaseService? databaseService})
-      : _dao = CommunityDao(databaseService ?? DatabaseService());
+      : _dao = CommunityDao(databaseService ?? DatabaseService()),
+        _adminSync = AdminSyncService();
 
   static const _customFarmersKey = 'baghbani.custom_farmers';
   static const _hiringRequestsKey = 'baghbani.hiring_requests';
   final CommunityDao _dao;
+  final AdminSyncService _adminSync;
   Future<void>? _initializing;
 
   // 8-10 realistic sample farmers from agricultural hubs in Pakistan
@@ -204,12 +207,15 @@ class FarmerService {
 
   Future<List<Farmer>> getFarmers() async {
     await _ensureInitialized();
-    return _dao.getFarmers();
+    final farmers = await _dao.getFarmers();
+    await _adminSync.syncFarmers(farmers);
+    return farmers;
   }
 
   Future<void> addFarmer(Farmer farmer) async {
     await _ensureInitialized();
     await _dao.addFarmer(farmer);
+    await _adminSync.syncFarmers([farmer]);
   }
 
   Future<void> submitHiringRequest(HiringRequest request) async {

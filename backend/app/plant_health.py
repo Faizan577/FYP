@@ -4,7 +4,15 @@ import io
 import logging
 from typing import Literal
 
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from fastapi import (
+    APIRouter,
+    FastAPI,
+    File,
+    Form,
+    HTTPException,
+    Request,
+    UploadFile,
+)
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -96,12 +104,10 @@ class PlantHealthAnalyzer:
                 id2label=id2label,
             )
         except Exception as error:
-            logger.exception(
-                "Failed to load plant-health model %s.", model_id
-            )
             raise RuntimeError(
                 f"Unable to load plant-health model {model_id}."
             ) from error
+
 
     def _validate_model_species(self) -> None:
         available = {
@@ -231,6 +237,20 @@ class PlantHealthAnalyzer:
         )
 
 
+def initialize_plant_health(application: FastAPI) -> None:
+    try:
+        analyzer = PlantHealthAnalyzer.load()
+    except Exception:
+        application.state.plant_health_analyzer = None
+        application.state.plant_health_available = False
+        logger.exception(
+            "Plant health service is unavailable; continuing backend startup."
+        )
+    else:
+        application.state.plant_health_analyzer = analyzer
+        application.state.plant_health_available = True
+
+
 @router.post(
     "/health-analysis",
     response_model=PlantHealthResponse,
@@ -241,6 +261,12 @@ async def analyze_plant_health(
     image: UploadFile = File(...),
     plant_name: str = Form(...),
 ) -> PlantHealthResponse:
+    if not getattr(request.app.state, "plant_health_available", False):
+        raise HTTPException(
+            status_code=503,
+            detail="Plant health service is temporarily unavailable.",
+        )
+
     if normalize_plant_name(plant_name) not in HEALTH_LABEL_PREFIX_BY_PLANT_NAME:
         return PlantHealthResponse(
             status="retake",

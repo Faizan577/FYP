@@ -6,6 +6,7 @@ import '../../../widgets/primary_button.dart';
 import '../models/plant_preferences.dart';
 import '../widgets/plant_widgets.dart';
 import 'plant_recommendation_result_screen.dart';
+import 'weather_plant_recommendation_screen.dart';
 
 class PlantPreferenceScreen extends StatefulWidget {
   const PlantPreferenceScreen({super.key});
@@ -57,14 +58,89 @@ class _PlantPreferenceScreenState extends State<PlantPreferenceScreen> {
 
   @override
   Widget build(BuildContext context) => PlantScreenScaffold(
-        title: context.tr('Plant Preferences'),
+        title: context.tr('Plant Recommendation'),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
             Text(
-              context.tr('Tell us about your space'),
-              style: TextStyle(
+              context.tr('Choose a recommendation method'),
+              style: const TextStyle(
                 fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: AppColors.dark,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              context.tr(
+                'Use today’s weather or enter your plant preferences manually.',
+              ),
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.muted,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 18),
+            PlantInfoCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.tr('Recommend Plants for My Current Weather'),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.dark,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    context.tr(
+                      'Use your location or choose a city to see plants suited to today’s weather.',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.muted,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  PrimaryButton(
+                    label: context.tr('Use Current Weather'),
+                    icon: Icons.wb_cloudy_outlined,
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => WeatherPlantRecommendationScreen(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                const Expanded(child: Divider(color: AppColors.border)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    context.tr('OR'),
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const Expanded(child: Divider(color: AppColors.border)),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              context.tr('Recommend Manually'),
+              style: const TextStyle(
+                fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppColors.dark,
               ),
@@ -74,7 +150,7 @@ class _PlantPreferenceScreenState extends State<PlantPreferenceScreen> {
               context.tr(
                 'We will match home plants to your light and watering routine.',
               ),
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 13.5,
                 color: AppColors.muted,
                 height: 1.4,

@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/land.dart';
+import '../../services/admin_sync_service.dart';
 import '../../services/land_service.dart';
 import '../../utils/land_geometry.dart';
 import '../../widgets/land_boundary_map.dart';
@@ -124,6 +125,7 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
 
     try {
       await _service.deleteLand(_land.id, widget.ownerUserId);
+      await AdminSyncService().deleteListing(_land.id);
       if (!mounted) return;
       Navigator.pop(
           context, true); // return to listings screen with deleted flag

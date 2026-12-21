@@ -12,6 +12,7 @@ import httpx
 from pydantic import ValidationError
 
 from app import main
+from app.plant_health import PlantHealthAnalyzer
 from app.satellite_analysis.models import (
     AnalysisStatus,
     LandAnalysisRequest,
@@ -29,7 +30,7 @@ async def test_lifespan():
         patch.object(
             main.PlantRecommendationService, "load", return_value=object()
         ),
-        patch.object(main.PlantHealthAnalyzer, "load", return_value=object()),
+        patch.object(PlantHealthAnalyzer, "load", return_value=object()),
     ):
         async with main.lifespan(main.app):
             yield
