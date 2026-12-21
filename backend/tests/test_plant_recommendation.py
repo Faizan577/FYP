@@ -256,6 +256,53 @@ class PlantHealthInterpretationTests(unittest.TestCase):
 
 
 class PlantApiTests(unittest.TestCase):
+    def test_unavailable_health_model_does_not_block_backend_startup(self):
+        service = PlantRecommendationService(
+            [plant("Tomato", care_level="Regular", growth="fast")]
+        )
+
+        async def make_requests():
+            with (
+                patch.object(
+                    main.CropRecommender, "load", return_value=object()
+                ),
+                patch.object(
+                    main.PlantRecommendationService,
+                    "load",
+                    return_value=service,
+                ),
+                patch.object(
+                    PlantHealthAnalyzer,
+                    "load",
+                    side_effect=RuntimeError("AI dependency unavailable"),
+                ),
+            ):
+                async with main.lifespan(main.app):
+                    async with httpx.AsyncClient(
+                        transport=httpx.ASGITransport(app=main.app),
+                        base_url="http://test",
+                    ) as client:
+                        admin = await client.get("/admin")
+                        health = await client.get("/health")
+                        plant_health = await client.post(
+                            "/health-analysis",
+                            data={"plant_name": "Tomato"},
+                            files={"image": ("leaf.jpg", b"image", "image/jpeg")},
+                        )
+                        return admin, health, plant_health
+
+        admin, health, plant_health = asyncio.run(make_requests())
+
+        self.assertEqual(admin.status_code, 200)
+        self.assertEqual(health.status_code, 200)
+        self.assertFalse(main.app.state.plant_health_available)
+        self.assertIsNone(main.app.state.plant_health_analyzer)
+        self.assertEqual(plant_health.status_code, 503)
+        self.assertEqual(
+            plant_health.json(),
+            {"detail": "Plant health service is temporarily unavailable."},
+        )
+
     def test_recommendation_and_health_endpoints_return_expected_contracts(self):
         class FakeAnalyzer:
             def analyze(self, image_bytes: bytes, plant_name: str):
@@ -284,7 +331,7 @@ class PlantApiTests(unittest.TestCase):
                     return_value=service,
                 ),
                 patch.object(
-                    main.PlantHealthAnalyzer,
+                    PlantHealthAnalyzer,
                     "load",
                     return_value=FakeAnalyzer(),
                 ),

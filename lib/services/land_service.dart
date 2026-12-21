@@ -6,13 +6,15 @@ import '../models/land_application.dart';
 import '../models/land_coordinate.dart';
 import '../models/land_offer.dart';
 import '../utils/land_geometry.dart';
+import 'admin_sync_service.dart';
 import 'community_dao.dart';
 import 'database_service.dart';
 import 'demo_notification_service.dart';
 
 class LandService {
   LandService({DatabaseService? databaseService})
-      : _dao = CommunityDao(databaseService ?? DatabaseService());
+      : _dao = CommunityDao(databaseService ?? DatabaseService()),
+        _adminSync = AdminSyncService();
 
   static const _landOffersKey = 'baghbani.land_offers';
   static const _landsKey = 'baghbani.lands';
@@ -20,6 +22,7 @@ class LandService {
   static const _sampleLandImage =
       'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=900&q=80';
   final CommunityDao _dao;
+  final AdminSyncService _adminSync;
   Future<void>? _initializing;
 
   static final List<LandOffer> _sampleOffers = [
@@ -295,6 +298,7 @@ class LandService {
   Future<void> submitLandOffer(LandOffer offer) async {
     await _ensureInitialized();
     await _dao.saveLandOfferWithListing(offer, _landFromOffer(offer));
+    await _syncAdminListings(await _dao.getLands());
   }
 
   Future<List<Land>> getLands() async {
@@ -302,12 +306,58 @@ class LandService {
     final lands = await _dao.getLands();
     final knownIds = lands.map((land) => land.id).toSet();
     final sampleOfferIds = _sampleOffers.map((offer) => offer.id).toSet();
-    for (final offer in await _dao.getLandOffers()) {
+    final offers = await _dao.getLandOffers();
+    for (final offer in offers) {
       if (!sampleOfferIds.contains(offer.id) && knownIds.add(offer.id)) {
         lands.add(_landFromOffer(offer));
       }
     }
+    await _syncAdminListings(lands);
+    final hiddenIds = await _adminSync.hiddenListingIds();
+    if (hiddenIds.isNotEmpty) {
+      lands.removeWhere((land) => hiddenIds.contains(land.id));
+    }
     return lands;
+  }
+
+  Future<void> _syncAdminListings(List<Land> listings) async {
+    final email = (await _adminSync.currentUserEmail())?.toLowerCase();
+    if (email == null || email.isEmpty) return;
+    final sampleIds = {
+      ..._sampleOffers.map((offer) => offer.id),
+      ..._sampleLands.map((land) => land.id),
+    };
+    final payload = listings
+        .where(
+          (land) =>
+              land.ownerUserId.trim().toLowerCase() == email &&
+              !sampleIds.contains(land.id),
+        )
+        .map((land) {
+          final images = land.images
+              .where((image) {
+                final uri = Uri.tryParse(image);
+                return image != _sampleLandImage &&
+                    uri != null &&
+                    (uri.scheme == 'https' || uri.scheme == 'http');
+              })
+              .toList();
+          return <String, Object?>{
+            'id': land.id,
+            'title': land.landName,
+            'description': land.description,
+            'images': images,
+            'location': land.location,
+            'acreage': '${land.area} ${land.areaUnit}',
+            'soil_type': land.soilType,
+            'water_source': land.waterSource,
+            'preferred_crop': land.preferredCrop,
+            'status': land.status,
+            'created_at': land.createdAt.toUtc().toIso8601String(),
+          };
+        })
+        .toList();
+    await _adminSync.syncListings(payload);
   }
 
   Future<void> submitApplication(LandApplication application) async {

@@ -17,9 +17,7 @@ class PlantHealthApiService {
             Uri.parse(
               const String.fromEnvironment(
                 'PLANT_HEALTH_API_BASE_URL',
-                defaultValue: kIsWeb
-                    ? 'http://localhost:8000'
-                    : AppConfig.cropRecommendationApiBaseUrl,
+                defaultValue: AppConfig.backendBaseUrl,
               ),
             );
 

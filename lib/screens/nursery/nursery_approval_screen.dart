@@ -18,7 +18,7 @@ class NurseryApprovalScreen extends StatefulWidget {
 class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
   final _service = NurseryService();
   late Nursery _currentNursery;
-  bool _isApproving = false;
+  bool _isRefreshing = false;
 
   @override
   void initState() {
@@ -26,37 +26,48 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
     _currentNursery = widget.nursery;
   }
 
-  Future<void> _simulateAdminApproval() async {
-    setState(() => _isApproving = true);
-    await _service.updateNurseryStatus(_currentNursery.id, 'Approved');
-    final updated = await _service.getNurseryById(_currentNursery.id);
-
-    if (!mounted) return;
-    setState(() {
-      _currentNursery =
-          updated ?? _currentNursery.copyWith(approvalStatus: 'Approved');
-      _isApproving = false;
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(context.tr(
-            'Nursery approved successfully! "My Nursery" is now unlocked.')),
-        backgroundColor: AppColors.primary,
-      ),
-    );
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => MyNurseryScreen(nursery: _currentNursery),
-      ),
-    );
+  Future<void> _refreshApprovalStatus() async {
+    setState(() => _isRefreshing = true);
+    try {
+      final updated = await _service.refreshNurseryApproval(_currentNursery) ??
+          _currentNursery;
+      if (!mounted) return;
+      setState(() {
+        _currentNursery = updated;
+        _isRefreshing = false;
+      });
+      if (updated.isApproved) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => MyNurseryScreen(nursery: updated),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.tr(
+              updated.approvalStatus == 'Rejected'
+                  ? 'Your nursery application was rejected. Please contact support.'
+                  : 'Your nursery application is still under review.',
+            )),
+            backgroundColor: AppColors.primary,
+          ),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isRefreshing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to refresh approval status: $error')),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final isApproved = _currentNursery.isApproved;
+    final isRejected = _currentNursery.approvalStatus == 'Rejected';
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -97,7 +108,9 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
             Text(
               context.tr(isApproved
                   ? 'Nursery Approved!'
-                  : 'Application Under Review'),
+                  : isRejected
+                      ? 'Application Rejected'
+                      : 'Application Under Review'),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 22,
@@ -110,7 +123,9 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
               context
                   .tr(isApproved
                       ? 'Your nursery "{name}" is verified. You can now manage plants and accept orders.'
-                      : 'Your application for "{name}" has been submitted to the Baghbani Admin for verification.')
+                      : isRejected
+                          ? 'Your application for "{name}" was rejected. Contact support for assistance.'
+                          : 'Your application for "{name}" has been submitted to the Baghbani Admin for verification.')
                   .replaceAll('{name}', _currentNursery.nurseryName),
               textAlign: TextAlign.center,
               style: const TextStyle(
@@ -146,10 +161,11 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
                   _timelineStep(
                     stepNumber: '2',
                     title: 'Admin Quality Review',
-                    subtitle:
-                        'Verifying plant health standards & nursery location',
+                    subtitle: isRejected
+                        ? 'Application rejected. Contact support for assistance.'
+                        : 'Verifying nursery details and location',
                     isDone: isApproved,
-                    isActive: !isApproved,
+                    isActive: !isApproved && !isRejected,
                   ),
                   _timelineDivider(isDone: isApproved),
                   _timelineStep(
@@ -178,7 +194,7 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
                 children: [
                   Text(
                     context.tr('Application Summary'),
-                    style: TextStyle(
+                    style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: AppColors.dark),
@@ -198,12 +214,11 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
             const SizedBox(height: 24),
 
             if (!isApproved) ...[
-              // Simulation / Demo Button
               PrimaryButton(
-                label: context.tr('Simulate Admin Approval (Demo)'),
-                icon: Icons.check_circle_outline,
-                busy: _isApproving,
-                onPressed: _isApproving ? null : _simulateAdminApproval,
+                label: context.tr('Refresh approval status'),
+                icon: Icons.refresh,
+                busy: _isRefreshing,
+                onPressed: _isRefreshing ? null : _refreshApprovalStatus,
               ),
               const SizedBox(height: 12),
             ] else ...[

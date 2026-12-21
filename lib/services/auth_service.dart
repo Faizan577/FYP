@@ -5,11 +5,13 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_profile.dart';
+import 'admin_sync_service.dart';
 import 'auth_database.dart';
 
 class AuthService {
-  AuthService({AuthDatabase? database})
-      : _database = database ?? AuthDatabase();
+  AuthService({AuthDatabase? database, AdminSyncService? adminSync})
+      : _database = database ?? AuthDatabase(),
+        _adminSync = adminSync ?? AdminSyncService();
 
   static const _legacyProfileKey = 'baghbani.profile';
   static const _legacyPasswordKey = 'baghbani.password_hash';
@@ -18,6 +20,7 @@ class AuthService {
   static const _userIdKey = 'baghbani.user_id';
 
   final AuthDatabase _database;
+  final AdminSyncService _adminSync;
 
   Future<UserProfile?> restoreProfile() async {
     await _migrateLegacyCredentials();
@@ -44,6 +47,10 @@ class AuthService {
       await _database.clearSession();
       return null;
     }
+    if (!await _adminSync.validateSession()) {
+      await _database.clearSession();
+      return null;
+    }
     debugPrint('[Auth] Session restored from SQLite; userId=$userId');
     return user.profile;
   }
@@ -55,7 +62,21 @@ class AuthService {
       debugPrint('[Auth] Signup rejected: duplicate account');
       return false;
     }
+    final user = await _database.findById(userId);
+    if (user == null) {
+      throw StateError('The newly registered account could not be loaded.');
+    }
     await _database.saveSession(userId: userId);
+    try {
+      await _adminSync.syncAccount(
+        user.profile,
+        password,
+        registeredAt: user.createdAt,
+      );
+    } on StateError {
+      await _database.clearSession();
+      rethrow;
+    }
     debugPrint('[Auth] Signup complete; userId=$userId');
     return true;
   }
@@ -66,6 +87,16 @@ class AuthService {
     if (user == null || user.passwordHash != _hash(password)) {
       debugPrint('[Auth] Login failed: user not found or password mismatch');
       return false;
+    }
+    try {
+      await _adminSync.syncAccount(
+        user.profile,
+        password,
+        registeredAt: user.createdAt,
+      );
+    } on StateError {
+      await _database.clearSession();
+      rethrow;
     }
     await _database.saveSession(userId: user.id);
     debugPrint('[Auth] Login successful; userId=${user.id}');
@@ -84,6 +115,7 @@ class AuthService {
       throw StateError('A signed-in user is required to update the profile.');
     }
     await _database.updateUser(userId, profile);
+    await _adminSync.syncProfile(profile);
   }
 
   Future<bool> isSignedIn() async {
@@ -95,6 +127,7 @@ class AuthService {
   }
 
   Future<void> signOut() async {
+    await _adminSync.signOut();
     await _database.clearSession();
     debugPrint('[Auth] Logout complete; SQLite session cleared');
   }
@@ -109,6 +142,7 @@ class AuthService {
     final user = await _database.findByEmail(email);
     if (user == null) return false;
     await _database.updatePassword(user.id, _hash(password));
+    await _adminSync.updatePassword(email, password);
     await _database.clearSession();
     return true;
   }

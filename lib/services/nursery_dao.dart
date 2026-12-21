@@ -251,6 +251,15 @@ class NurseryDao {
     );
   }
 
+  Future<void> syncOrders(List<PlantOrder> orders) async {
+    final database = await _databaseService.database;
+    await database.transaction((transaction) async {
+      for (final order in orders) {
+        await _insertOrder(transaction, order, replaceExisting: true);
+      }
+    });
+  }
+
   Future<void> updateOrderStatus(String orderId, String newStatus) async {
     final database = await _databaseService.database;
     await database.update(

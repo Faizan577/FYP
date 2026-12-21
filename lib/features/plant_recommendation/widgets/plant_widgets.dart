@@ -45,8 +45,15 @@ class PlantInfoCard extends StatelessWidget {
         padding: padding,
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(color: AppColors.borderLight),
+          boxShadow: const [
+            BoxShadow(
+              color: AppColors.shadow,
+              blurRadius: 20,
+              offset: Offset(0, 7),
+            ),
+          ],
         ),
         child: child,
       );
@@ -152,12 +159,20 @@ class PlantPreferenceOptionCard extends StatelessWidget {
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: selected ? AppColors.soft : AppColors.white,
-              borderRadius: BorderRadius.circular(18),
+              color: selected ? AppColors.sageLight : AppColors.white,
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: selected ? AppColors.primary : AppColors.border,
                 width: selected ? 1.5 : 1,
               ),
+              boxShadow: [
+                if (selected)
+                  const BoxShadow(
+                    color: AppColors.shadow,
+                    blurRadius: 14,
+                    offset: Offset(0, 5),
+                  ),
+              ],
             ),
             child: Row(
               children: [

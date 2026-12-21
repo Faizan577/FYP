@@ -7,6 +7,7 @@ import '../../providers/auth_scope.dart';
 import '../../widgets/primary_button.dart';
 import '../auth/login_screen.dart';
 import '../auth/signup_screen.dart';
+import 'feedback_review_screen.dart';
 import '../help/help_guide_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../nursery/my_orders_screen.dart';
@@ -317,6 +318,20 @@ class ProfileScreen extends StatelessWidget {
                     context,
                     MaterialPageRoute<void>(
                         builder: (_) => const HelpGuideScreen()),
+                  ),
+                ),
+                _detailTile(
+                  icon: Icons.rate_review_outlined,
+                  label: context.tr('Feedback & Review'),
+                  value: context.tr('Rate the app and share your feedback'),
+                  tint: AppColors.gardenTint,
+                  accent: AppColors.gardenAccent,
+                  showDivider: true,
+                  onTap: () => ProtectedFeatureNavigation.open(
+                    context,
+                    destination: (_) => FeedbackReviewScreen(),
+                    loginScreenBuilder: (dest) =>
+                        LoginScreen(onAuthenticated: dest),
                   ),
                 ),
                 _detailTile(

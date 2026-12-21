@@ -176,11 +176,13 @@ class AuthUserRecord {
     required this.id,
     required this.profile,
     required this.passwordHash,
+    required this.createdAt,
   });
 
   final int id;
   final UserProfile profile;
   final String passwordHash;
+  final String createdAt;
 
   factory AuthUserRecord.fromMap(Map<String, Object?> row) {
     final id = row['id']! as int;
@@ -196,6 +198,7 @@ class AuthUserRecord {
         address: (row['address'] as String?) ?? '',
       ),
       passwordHash: row['password_hash']! as String,
+      createdAt: row['created_at']! as String,
     );
   }
 }
