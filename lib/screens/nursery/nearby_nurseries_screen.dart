@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart'
     hide LocationServiceDisabledException;
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../features/tree_recommendation/models/land_location.dart';
 import '../../features/tree_recommendation/services/location_service.dart';
@@ -114,7 +115,8 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
       _locationServicesDisabled = false;
     });
     try {
-      final coordinates = await _locationService.currentCoordinates();
+      final coordinates =
+          await _locationService.currentCoordinates(requirePrecise: true);
       final currentCoordinates = LandLocation(
         name: 'Current location',
         latitude: coordinates.latitude,
@@ -168,6 +170,14 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
         _permissionPermanentlyDenied = true;
         _locationError =
             'Location access is required to find nearby nurseries.';
+      });
+    } on LocationAccuracyReducedException {
+      if (!mounted) return;
+      setState(() {
+        _isLocating = false;
+        _permissionPermanentlyDenied = true;
+        _locationError =
+            'Precise location access is needed to show your exact area. Enable precise location in app settings, or search by city.';
       });
     } on LocationServiceDisabledException {
       if (!mounted) return;
@@ -299,8 +309,14 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
   String _formatDistance(Nursery nursery) {
     final location = _userLocation!;
     final meters = _distanceTo(nursery, location);
-    if (meters < 1000) return '${meters.round()} m away';
-    return '${(meters / 1000).toStringAsFixed(1)} km away';
+    if (meters < 1000) {
+      return context
+          .tr('{distance} m away')
+          .replaceAll('{distance}', '${meters.round()}');
+    }
+    return context
+        .tr('{distance} km away')
+        .replaceAll('{distance}', (meters / 1000).toStringAsFixed(1));
   }
 
   @override
@@ -310,7 +326,7 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('Nearby Nurseries'),
+        title: Text(context.tr('Nearby Nurseries')),
       ),
       body: _showCitySearch
           ? _buildCitySearch()
@@ -322,15 +338,15 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
 
   Widget _buildLocationRequired() {
     if (_isLocating) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(color: AppColors.primary),
-            SizedBox(height: 14),
+            const CircularProgressIndicator(color: AppColors.primary),
+            const SizedBox(height: 14),
             Text(
-              'Finding nurseries near you...',
-              style: TextStyle(color: AppColors.muted),
+              context.tr('Finding nurseries near you...'),
+              style: const TextStyle(color: AppColors.muted),
             ),
           ],
         ),
@@ -364,35 +380,24 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Location access is required to find nearby nurseries.',
+              Text(
+                context.tr(_locationError ??
+                    'Location access is required to find nearby nurseries.'),
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   color: AppColors.dark,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   height: 1.4,
                 ),
               ),
-              if (_locationError != null &&
-                  !_locationError!.startsWith('Location access')) ...[
-                const SizedBox(height: 10),
-                Text(
-                  _locationError!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
               const SizedBox(height: 22),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
                   onPressed: _enableLocation,
                   icon: const Icon(Icons.my_location_rounded),
-                  label: const Text('Enable Location'),
+                  label: Text(context.tr('Enable Location')),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
@@ -409,7 +414,7 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
                     _citySearchError = null;
                   }),
                   icon: const Icon(Icons.search_rounded),
-                  label: const Text('Search by City'),
+                  label: Text(context.tr('Search by City')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     side: const BorderSide(color: AppColors.primary),
@@ -438,18 +443,19 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Search by City',
-                style: TextStyle(
+              Text(
+                context.tr('Search by City'),
+                style: const TextStyle(
                   color: AppColors.dark,
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Choose a city or address to find nurseries nearby.',
-                style: TextStyle(color: AppColors.muted, fontSize: 13),
+              Text(
+                context
+                    .tr('Choose a city or address to find nurseries nearby.'),
+                style: const TextStyle(color: AppColors.muted, fontSize: 13),
               ),
               const SizedBox(height: 14),
               Row(
@@ -459,8 +465,8 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
                       controller: _cityController,
                       textInputAction: TextInputAction.search,
                       onSubmitted: (_) => _searchCity(),
-                      decoration: const InputDecoration(
-                        hintText: 'Enter a city or address',
+                      decoration: InputDecoration(
+                        hintText: context.tr('Enter a city or address'),
                         prefixIcon: Icon(Icons.search_rounded),
                       ),
                     ),
@@ -488,15 +494,15 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
         if (_citySearchError != null) ...[
           const SizedBox(height: 12),
           Text(
-            _citySearchError!,
+            context.tr(_citySearchError!),
             style: const TextStyle(color: Color(0xFFB3261E), fontSize: 13),
           ),
         ],
         if (_locationResults.isNotEmpty) ...[
           const SizedBox(height: 20),
-          const Text(
-            'Search results',
-            style: TextStyle(
+          Text(
+            context.tr('Search results'),
+            style: const TextStyle(
               fontWeight: FontWeight.w700,
               color: AppColors.dark,
             ),
@@ -527,7 +533,7 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
             _locationResults = const [];
           }),
           icon: const Icon(Icons.arrow_back_rounded),
-          label: const Text('Back'),
+          label: Text(context.tr('Back')),
           style: TextButton.styleFrom(foregroundColor: AppColors.primary),
         ),
       ],
@@ -544,7 +550,7 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                _locationNotice!,
+                context.tr(_locationNotice!),
                 style: const TextStyle(color: AppColors.muted, fontSize: 12),
               ),
             ),
@@ -567,8 +573,8 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
                 Expanded(
                   child: TextField(
                     controller: _searchController,
-                    decoration: const InputDecoration(
-                      hintText: 'Search nursery by name or city...',
+                    decoration: InputDecoration(
+                      hintText: context.tr('Search nursery by name or city...'),
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
@@ -600,7 +606,7 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
               final city = _cities[index];
               final isSelected = _selectedCity == city;
               return ChoiceChip(
-                label: Text(city),
+                label: Text(context.tr(city)),
                 selected: isSelected,
                 selectedColor: AppColors.primary,
                 backgroundColor: AppColors.white,
@@ -632,16 +638,18 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${_filteredNurseries.length} Nurseries Found',
+                context
+                    .tr('{count} Nurseries Found')
+                    .replaceAll('{count}', '${_filteredNurseries.length}'),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.muted,
                 ),
               ),
-              const Text(
-                'Sorted by distance',
-                style: TextStyle(fontSize: 12, color: AppColors.muted),
+              Text(
+                context.tr('Sorted by distance'),
+                style: const TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ],
           ),
@@ -711,9 +719,9 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Your Location',
-                    style: TextStyle(
+                  Text(
+                    context.tr('Your Location'),
+                    style: const TextStyle(
                       color: AppColors.dark,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -721,7 +729,7 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    _userLocation!.name,
+                    context.tr(_userLocation!.name),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -738,7 +746,7 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
                 _locationResults = const [];
                 _citySearchError = null;
               }),
-              child: const Text('Change'),
+              child: Text(context.tr('Change')),
             ),
           ],
         ),
@@ -753,14 +761,14 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                _nurseriesError!,
+                context.tr(_nurseriesError!),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.muted),
               ),
               const SizedBox(height: 10),
               TextButton(
                 onPressed: _loadNurseries,
-                child: const Text('Try again'),
+                child: Text(context.tr('Try again')),
               ),
             ],
           ),
@@ -787,19 +795,20 @@ class _NearbyNurseriesScreenState extends State<NearbyNurseriesScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'No Nurseries Found',
-                style: TextStyle(
+              Text(
+                context.tr('No Nurseries Found'),
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: AppColors.dark,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Try selecting another city or adjusting your search keywords.',
+              Text(
+                context.tr(
+                    'Try selecting another city or adjusting your search keywords.'),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.muted, fontSize: 13),
+                style: const TextStyle(color: AppColors.muted, fontSize: 13),
               ),
             ],
           ),

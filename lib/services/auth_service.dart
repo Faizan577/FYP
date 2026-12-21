@@ -13,7 +13,6 @@ class AuthService {
 
   static const _legacyProfileKey = 'baghbani.profile';
   static const _legacyPasswordKey = 'baghbani.password_hash';
-  static const _legacyMigrationKey = 'baghbani.sqlite_migration_complete';
   static const _loggedInKey = 'baghbani.signed_in';
   static const _guestKey = 'baghbani.is_guest';
   static const _userIdKey = 'baghbani.user_id';
@@ -21,129 +20,139 @@ class AuthService {
   final AuthDatabase _database;
 
   Future<UserProfile?> restoreProfile() async {
-    final prefs = await SharedPreferences.getInstance();
-    await _migrateLegacyCredentials(prefs);
-    if (!(prefs.getBool(_loggedInKey) ?? false)) return null;
-    if (prefs.getBool(_guestKey) ?? false) return UserProfile.guest;
+    await _migrateLegacyCredentials();
+    final session = await _database.getSession();
+    if (session == null) {
+      debugPrint('[Auth] Session restore: no stored session');
+      return null;
+    }
+    if (session.isGuest) {
+      debugPrint('[Auth] Session restore: guest session restored');
+      return UserProfile.guest;
+    }
 
-    final userId = prefs.getInt(_userIdKey);
+    final userId = session.userId;
     if (userId == null) {
-      await _clearSession(prefs);
+      debugPrint('[Auth] Session restore failed: session has no user ID');
+      await _database.clearSession();
       return null;
     }
     final user = await _database.findById(userId);
     if (user == null) {
-      await _clearSession(prefs);
+      debugPrint(
+          '[Auth] Session restore failed: user row missing; userId=$userId');
+      await _database.clearSession();
       return null;
     }
+    debugPrint('[Auth] Session restored from SQLite; userId=$userId');
     return user.profile;
   }
 
   Future<bool> register(UserProfile profile, String password) async {
-    final prefs = await SharedPreferences.getInstance();
-    await _migrateLegacyCredentials(prefs);
+    await _migrateLegacyCredentials();
     final userId = await _database.insertUser(profile, _hash(password));
-    if (userId == 0) return false;
-    await _saveSession(prefs, userId);
+    if (userId == 0) {
+      debugPrint('[Auth] Signup rejected: duplicate account');
+      return false;
+    }
+    await _database.saveSession(userId: userId);
+    debugPrint('[Auth] Signup complete; userId=$userId');
     return true;
   }
 
   Future<bool> signIn(String email, String password) async {
-    final prefs = await SharedPreferences.getInstance();
-    await _migrateLegacyCredentials(prefs);
+    await _migrateLegacyCredentials();
     final user = await _database.findByEmail(email);
-    if (user == null || user.passwordHash != _hash(password)) return false;
-    await _saveSession(prefs, user.id);
+    if (user == null || user.passwordHash != _hash(password)) {
+      debugPrint('[Auth] Login failed: user not found or password mismatch');
+      return false;
+    }
+    await _database.saveSession(userId: user.id);
+    debugPrint('[Auth] Login successful; userId=${user.id}');
     return true;
   }
 
   Future<void> setGuestMode() async {
-    final prefs = await SharedPreferences.getInstance();
-    await _migrateLegacyCredentials(prefs);
-    await prefs.remove(_userIdKey);
-    await prefs.setBool(_guestKey, true);
-    await prefs.setBool(_loggedInKey, true);
+    await _migrateLegacyCredentials();
+    await _database.saveSession(isGuest: true);
   }
 
   Future<void> updateProfile(UserProfile profile) async {
-    final prefs = await SharedPreferences.getInstance();
-    final userId = prefs.getInt(_userIdKey);
-    if (!(prefs.getBool(_loggedInKey) ?? false) ||
-        (prefs.getBool(_guestKey) ?? false) ||
-        userId == null) {
+    final session = await _database.getSession();
+    final userId = session?.userId;
+    if (session == null || session.isGuest || userId == null) {
       throw StateError('A signed-in user is required to update the profile.');
     }
     await _database.updateUser(userId, profile);
   }
 
   Future<bool> isSignedIn() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_loggedInKey) ?? false;
+    return await _database.getSession() != null;
   }
 
   Future<bool> isGuest() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_guestKey) ?? false;
+    return (await _database.getSession())?.isGuest ?? false;
   }
 
   Future<void> signOut() async {
-    final prefs = await SharedPreferences.getInstance();
-    await _clearSession(prefs);
+    await _database.clearSession();
+    debugPrint('[Auth] Logout complete; SQLite session cleared');
   }
 
   Future<bool> sendPasswordReset(String email) async {
-    final prefs = await SharedPreferences.getInstance();
-    await _migrateLegacyCredentials(prefs);
+    await _migrateLegacyCredentials();
     return await _database.findByEmail(email) != null;
   }
 
   Future<bool> resetPassword(String email, String password) async {
-    final prefs = await SharedPreferences.getInstance();
-    await _migrateLegacyCredentials(prefs);
+    await _migrateLegacyCredentials();
     final user = await _database.findByEmail(email);
     if (user == null) return false;
     await _database.updatePassword(user.id, _hash(password));
-    await _clearSession(prefs);
+    await _database.clearSession();
     return true;
   }
 
   Future<void> close() => _database.close();
 
-  Future<void> _migrateLegacyCredentials(SharedPreferences prefs) async {
-    if (prefs.getBool(_legacyMigrationKey) ?? false) return;
+  Future<void> _migrateLegacyCredentials() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (await _database.isLegacyMigrationComplete()) {
+      await _removeLegacyAuthData(prefs);
+      return;
+    }
 
     final rawProfile = prefs.getString(_legacyProfileKey);
     final passwordHash = prefs.getString(_legacyPasswordKey);
+    final wasSignedIn = prefs.getBool(_loggedInKey) ?? false;
+    final wasGuest = prefs.getBool(_guestKey) ?? false;
+    AuthUserRecord? migratedUser;
     if (rawProfile != null && passwordHash != null) {
       final profile =
           UserProfile.fromJson(jsonDecode(rawProfile) as Map<String, dynamic>);
       final insertedId = await _database.insertUser(profile, passwordHash);
-      if ((prefs.getBool(_loggedInKey) ?? false) &&
-          !(prefs.getBool(_guestKey) ?? false)) {
-        final user = insertedId == 0
-            ? await _database.findByEmail(profile.email)
-            : await _database.findById(insertedId);
-        if (user != null) {
-          await prefs.setInt(_userIdKey, user.id);
-        } else {
-          await prefs.setBool(_loggedInKey, false);
-        }
+      migratedUser = insertedId == 0
+          ? await _database.findByEmail(profile.email)
+          : await _database.findById(insertedId);
+    }
+
+    if (wasSignedIn && wasGuest) {
+      await _database.saveSession(isGuest: true);
+    } else if (wasSignedIn) {
+      migratedUser ??= await _database.findById(prefs.getInt(_userIdKey) ?? -1);
+      if (migratedUser != null) {
+        await _database.saveSession(userId: migratedUser.id);
       }
     }
+    await _database.markLegacyMigrationComplete();
+    await _removeLegacyAuthData(prefs);
+  }
+
+  Future<void> _removeLegacyAuthData(SharedPreferences prefs) async {
     await prefs.remove(_legacyProfileKey);
     await prefs.remove(_legacyPasswordKey);
-    await prefs.setBool(_legacyMigrationKey, true);
-  }
-
-  Future<void> _saveSession(SharedPreferences prefs, int userId) async {
-    await prefs.setInt(_userIdKey, userId);
-    await prefs.setBool(_guestKey, false);
-    await prefs.setBool(_loggedInKey, true);
-  }
-
-  Future<void> _clearSession(SharedPreferences prefs) async {
-    await prefs.setBool(_loggedInKey, false);
-    await prefs.setBool(_guestKey, false);
+    await prefs.remove(_loggedInKey);
+    await prefs.remove(_guestKey);
     await prefs.remove(_userIdKey);
   }
 

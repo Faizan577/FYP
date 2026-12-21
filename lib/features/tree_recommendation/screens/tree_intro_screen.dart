@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../navigation/protected_feature_navigation.dart';
 import '../../../screens/auth/login_screen.dart';
@@ -26,22 +27,23 @@ class TreeIntroScreen extends StatelessWidget {
                   color: AppColors.farmAccent, size: 86),
             ),
             const SizedBox(height: 22),
-            const Text(
-              'Find the right trees for your land',
-              style: TextStyle(
+            Text(
+              context.tr('Find the right trees for your land'),
+              style: const TextStyle(
                   fontSize: 24,
                   height: 1.2,
                   fontWeight: FontWeight.w700,
                   color: AppColors.dark),
             ),
             const SizedBox(height: 10),
-            const Text(
-              'We compare real NASA climate observations with the tree suitability dataset to find trees that fit your local conditions.',
-              style:
-                  TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted),
+            Text(
+              context.tr(
+                  'We compare real NASA climate observations with the tree suitability dataset to find trees that fit your local conditions.'),
+              style: const TextStyle(
+                  fontSize: 14, height: 1.5, color: AppColors.muted),
             ),
             const SizedBox(height: 22),
-            const TreeInfoCard(
+            TreeInfoCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -61,7 +63,7 @@ class TreeIntroScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             PrimaryButton(
-              label: 'Get started',
+              label: context.tr('Get started'),
               icon: Icons.arrow_forward_rounded,
               onPressed: () => ProtectedFeatureNavigation.open(
                 context,
@@ -86,7 +88,7 @@ class _Requirement extends StatelessWidget {
           Icon(icon, size: 21, color: AppColors.primary),
           const SizedBox(width: 12),
           Expanded(
-              child: Text(text,
+              child: Text(context.tr(text),
                   style: const TextStyle(
                       fontSize: 14, color: AppColors.dark, height: 1.35))),
         ],

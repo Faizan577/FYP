@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/farmer.dart';
 import '../../services/farmer_service.dart';
@@ -23,9 +24,10 @@ class _FarmerListingScreenState extends State<FarmerListingScreen> {
 
   final List<String> _skillFilters = [
     'All',
-    'Crop Management',
-    'Irrigation',
+    'Crop Farming',
     'Tree Plantation',
+    'Irrigation Management',
+    'Farm Maintenance',
     'Pest Management',
     'Lahore',
     'Multan',
@@ -72,7 +74,9 @@ class _FarmerListingScreenState extends State<FarmerListingScreen> {
         if (_selectedSkill == 'Lahore' ||
             _selectedSkill == 'Multan' ||
             _selectedSkill == 'Sahiwal') {
-          return farmer.location.toLowerCase().contains(_selectedSkill.toLowerCase());
+          return farmer.location
+              .toLowerCase()
+              .contains(_selectedSkill.toLowerCase());
         }
 
         return farmer.skills.any(
@@ -89,7 +93,7 @@ class _FarmerListingScreenState extends State<FarmerListingScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('Available Farmers'),
+        title: Text(context.tr('Available Farmers')),
       ),
       body: Column(
         children: [
@@ -106,25 +110,30 @@ class _FarmerListingScreenState extends State<FarmerListingScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.search_rounded, color: AppColors.muted, size: 22),
+                  const Icon(Icons.search_rounded,
+                      color: AppColors.muted, size: 22),
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
                       controller: _searchController,
-                      decoration: const InputDecoration(
-                        hintText: 'Search by name, location, or skill…',
+                      decoration: InputDecoration(
+                        hintText: context.tr(
+                          'Search by name, location, or skill…',
+                        ),
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
                         filled: false,
                         contentPadding: EdgeInsets.zero,
-                        hintStyle: TextStyle(color: AppColors.muted, fontSize: 13.5),
+                        hintStyle:
+                            TextStyle(color: AppColors.muted, fontSize: 13.5),
                       ),
                     ),
                   ),
                   if (_searchController.text.isNotEmpty)
                     IconButton(
-                      icon: const Icon(Icons.clear, size: 18, color: AppColors.muted),
+                      icon: const Icon(Icons.clear,
+                          size: 18, color: AppColors.muted),
                       onPressed: () => _searchController.clear(),
                     ),
                 ],
@@ -144,7 +153,7 @@ class _FarmerListingScreenState extends State<FarmerListingScreen> {
                 final filter = _skillFilters[i];
                 final isSelected = _selectedSkill == filter;
                 return ChoiceChip(
-                  label: Text(filter),
+                  label: Text(context.tr(filter)),
                   selected: isSelected,
                   selectedColor: AppColors.primary,
                   backgroundColor: AppColors.white,
@@ -176,7 +185,7 @@ class _FarmerListingScreenState extends State<FarmerListingScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${_filteredFarmers.length} Farmers Found',
+                  '${_filteredFarmers.length} ${context.tr('Farmers Found')}',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -184,7 +193,7 @@ class _FarmerListingScreenState extends State<FarmerListingScreen> {
                   ),
                 ),
                 Text(
-                  'Punjab Region',
+                  context.tr('Punjab Region'),
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.muted.withValues(alpha: 0.8),
@@ -202,7 +211,7 @@ class _FarmerListingScreenState extends State<FarmerListingScreen> {
                     child: CircularProgressIndicator(color: AppColors.primary),
                   )
                 : _filteredFarmers.isEmpty
-                    ? _emptyState()
+                    ? _emptyState(context)
                     : RefreshIndicator(
                         color: AppColors.primary,
                         onRefresh: _loadFarmers,
@@ -217,7 +226,8 @@ class _FarmerListingScreenState extends State<FarmerListingScreen> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute<void>(
-                                    builder: (_) => FarmerProfileScreen(farmer: farmer),
+                                    builder: (_) =>
+                                        FarmerProfileScreen(farmer: farmer),
                                   ),
                                 );
                               },
@@ -231,41 +241,41 @@ class _FarmerListingScreenState extends State<FarmerListingScreen> {
     );
   }
 
-  Widget _emptyState() => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: const BoxDecoration(
-              color: AppColors.communityTint,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.person_search_rounded,
-              color: AppColors.communityAccent,
-              size: 36,
-            ),
+  Widget _emptyState(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: const BoxDecoration(
+                  color: AppColors.communityTint,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.person_search_rounded,
+                  color: AppColors.communityAccent,
+                  size: 36,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                context.tr('No Farmers Found'),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.dark,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                context.tr('Try adjusting your search terms or filters.'),
+                style: TextStyle(color: AppColors.muted, fontSize: 13),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          const Text(
-            'No Farmers Found',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppColors.dark,
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Try adjusting your search terms or filters.',
-            style: TextStyle(color: AppColors.muted, fontSize: 13),
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/primary_button.dart';
 import '../models/land_location.dart';
@@ -58,37 +59,38 @@ class _SoilInputScreenState extends State<SoilInputScreen> {
                       fontWeight: FontWeight.w600,
                       color: AppColors.primary)),
               const SizedBox(height: 20),
-              const Text('Add soil information',
-                  style: TextStyle(
+              Text(context.tr('Add soil information'),
+                  style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
                       color: AppColors.dark)),
               const SizedBox(height: 8),
-              const Text(
-                  'Soil pH helps refine your recommendations. You can leave it blank if you do not know it.',
-                  style: TextStyle(color: AppColors.muted, height: 1.45)),
+              Text(
+                  context.tr(
+                      'Soil pH helps refine your recommendations. You can leave it blank if you do not know it.'),
+                  style: const TextStyle(color: AppColors.muted, height: 1.45)),
               const SizedBox(height: 20),
               TextFormField(
                 controller: _phController,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Soil pH (optional)',
-                  hintText: 'For example, 6.5',
+                decoration: InputDecoration(
+                  labelText: context.tr('Soil pH (optional)'),
+                  hintText: context.tr('For example, 6.5'),
                   prefixIcon: Icon(Icons.science_outlined),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) return null;
                   final parsed = double.tryParse(value.trim());
                   if (parsed == null || parsed < 0 || parsed > 14) {
-                    return 'Enter a valid pH between 0 and 14.';
+                    return context.tr('Enter a valid pH between 0 and 14.');
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 24),
-              const Text('Is irrigation available?',
-                  style: TextStyle(
+              Text(context.tr('Is irrigation available?'),
+                  style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: AppColors.dark)),
@@ -112,7 +114,7 @@ class _SoilInputScreenState extends State<SoilInputScreen> {
               ),
               const SizedBox(height: 28),
               PrimaryButton(
-                  label: 'Generate recommendations',
+                  label: context.tr('Generate recommendations'),
                   icon: Icons.auto_awesome_rounded,
                   onPressed: _continue),
             ],
@@ -150,7 +152,7 @@ class _IrrigationChoice extends StatelessWidget {
                   color: AppColors.primary,
                   size: 20),
               const SizedBox(width: 8),
-              Text(label,
+              Text(context.tr(label),
                   style: const TextStyle(
                       color: AppColors.dark, fontWeight: FontWeight.w600)),
             ],

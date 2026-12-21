@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
-import '../../models/nursery.dart';
 import '../../providers/auth_scope.dart';
 import '../../services/nursery_service.dart';
 import 'my_nursery_screen.dart';
@@ -17,7 +17,6 @@ class NurseryGateScreen extends StatefulWidget {
 class _NurseryGateScreenState extends State<NurseryGateScreen> {
   final _service = NurseryService();
   bool _isLoading = true;
-  Nursery? _nursery;
   String? _error;
 
   @override
@@ -49,7 +48,8 @@ class _NurseryGateScreenState extends State<NurseryGateScreen> {
         // Not registered -> go to Register Nursery
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute<void>(builder: (_) => const RegisterNurseryScreen()),
+          MaterialPageRoute<void>(
+              builder: (_) => const RegisterNurseryScreen()),
         );
       } else if (nursery.isPending) {
         // Application pending approval
@@ -83,20 +83,20 @@ class _NurseryGateScreenState extends State<NurseryGateScreen> {
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: AppBar(
-        title: const Text('My Nursery'),
+        title: Text(context.tr('My Nursery')),
         backgroundColor: AppColors.cream,
         elevation: 0,
       ),
       body: Center(
         child: _isLoading
-            ? const Column(
+            ? Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(color: AppColors.primary),
-                  SizedBox(height: 16),
+                  const CircularProgressIndicator(color: AppColors.primary),
+                  const SizedBox(height: 16),
                   Text(
-                    'Loading your nursery…',
-                    style: TextStyle(
+                    context.tr('Loading your nursery…'),
+                    style: const TextStyle(
                       color: AppColors.muted,
                       fontSize: 14,
                     ),
@@ -115,7 +115,7 @@ class _NurseryGateScreenState extends State<NurseryGateScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      _error ?? 'An unexpected error occurred.',
+                      _localizedError(context),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: AppColors.dark,
@@ -133,12 +133,22 @@ class _NurseryGateScreenState extends State<NurseryGateScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: const Text('Go Back'),
+                      child: Text(context.tr('Go Back')),
                     ),
                   ],
                 ),
               ),
       ),
     );
+  }
+
+  String _localizedError(BuildContext context) {
+    final error = _error;
+    if (error == null) return context.tr('An unexpected error occurred.');
+    const prefix = 'Unable to load nursery profile:';
+    if (error.startsWith(prefix)) {
+      return '${context.tr(prefix)}${error.substring(prefix.length)}';
+    }
+    return context.tr(error);
   }
 }

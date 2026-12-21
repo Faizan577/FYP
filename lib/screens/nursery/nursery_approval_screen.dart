@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/nursery.dart';
 import '../../services/nursery_service.dart';
@@ -32,13 +33,15 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
 
     if (!mounted) return;
     setState(() {
-      _currentNursery = updated ?? _currentNursery.copyWith(approvalStatus: 'Approved');
+      _currentNursery =
+          updated ?? _currentNursery.copyWith(approvalStatus: 'Approved');
       _isApproving = false;
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Nursery approved successfully! "My Nursery" is now unlocked.'),
+      SnackBar(
+        content: Text(context.tr(
+            'Nursery approved successfully! "My Nursery" is now unlocked.')),
         backgroundColor: AppColors.primary,
       ),
     );
@@ -60,7 +63,7 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('Nursery Verification'),
+        title: Text(context.tr('Nursery Verification')),
       ),
       body: SafeArea(
         child: ListView(
@@ -75,12 +78,15 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
                   color: isApproved ? AppColors.soft : AppColors.nurseryTint,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isApproved ? AppColors.primary : Colors.amber.shade700,
+                    color:
+                        isApproved ? AppColors.primary : Colors.amber.shade700,
                     width: 2.5,
                   ),
                 ),
                 child: Icon(
-                  isApproved ? Icons.verified_rounded : Icons.pending_actions_rounded,
+                  isApproved
+                      ? Icons.verified_rounded
+                      : Icons.pending_actions_rounded,
                   color: isApproved ? AppColors.primary : Colors.amber.shade800,
                   size: 46,
                 ),
@@ -89,7 +95,9 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
             const SizedBox(height: 20),
 
             Text(
-              isApproved ? 'Nursery Approved!' : 'Application Under Review',
+              context.tr(isApproved
+                  ? 'Nursery Approved!'
+                  : 'Application Under Review'),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 22,
@@ -99,11 +107,14 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              isApproved
-                  ? 'Your nursery "${_currentNursery.nurseryName}" is verified. You can now manage plants and accept orders.'
-                  : 'Your application for "${_currentNursery.nurseryName}" has been submitted to the Baghbani Admin for verification.',
+              context
+                  .tr(isApproved
+                      ? 'Your nursery "{name}" is verified. You can now manage plants and accept orders.'
+                      : 'Your application for "{name}" has been submitted to the Baghbani Admin for verification.')
+                  .replaceAll('{name}', _currentNursery.nurseryName),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13.5, color: AppColors.muted, height: 1.45),
+              style: const TextStyle(
+                  fontSize: 13.5, color: AppColors.muted, height: 1.45),
             ),
             const SizedBox(height: 28),
 
@@ -135,7 +146,8 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
                   _timelineStep(
                     stepNumber: '2',
                     title: 'Admin Quality Review',
-                    subtitle: 'Verifying plant health standards & nursery location',
+                    subtitle:
+                        'Verifying plant health standards & nursery location',
                     isDone: isApproved,
                     isActive: !isApproved,
                   ),
@@ -143,7 +155,8 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
                   _timelineStep(
                     stepNumber: '3',
                     title: 'My Nursery Activated',
-                    subtitle: 'Plant catalog, inventory & pickup orders unlocked',
+                    subtitle:
+                        'Plant catalog, inventory & pickup orders unlocked',
                     isDone: isApproved,
                     isActive: isApproved,
                   ),
@@ -163,16 +176,22 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Application Summary',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.dark),
+                  Text(
+                    context.tr('Application Summary'),
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.dark),
                   ),
                   const SizedBox(height: 10),
-                  _summaryRow('Nursery Name', _currentNursery.nurseryName),
-                  _summaryRow('Owner', _currentNursery.ownerName),
-                  _summaryRow('Location', '${_currentNursery.address}, ${_currentNursery.city}'),
-                  _summaryRow('Phone', _currentNursery.phone),
-                  _summaryRow('Opening Hours', _currentNursery.openingHours),
+                  _summaryRow(
+                      context.tr('Nursery Name'), _currentNursery.nurseryName),
+                  _summaryRow(context.tr('Owner'), _currentNursery.ownerName),
+                  _summaryRow(context.tr('Location'),
+                      '${_currentNursery.address}, ${_currentNursery.city}'),
+                  _summaryRow(context.tr('Phone'), _currentNursery.phone),
+                  _summaryRow(context.tr('Opening Hours'),
+                      _currentNursery.openingHours),
                 ],
               ),
             ),
@@ -181,7 +200,7 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
             if (!isApproved) ...[
               // Simulation / Demo Button
               PrimaryButton(
-                label: 'Simulate Admin Approval (Demo)',
+                label: context.tr('Simulate Admin Approval (Demo)'),
                 icon: Icons.check_circle_outline,
                 busy: _isApproving,
                 onPressed: _isApproving ? null : _simulateAdminApproval,
@@ -189,7 +208,7 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
               const SizedBox(height: 12),
             ] else ...[
               PrimaryButton(
-                label: 'Open My Nursery Dashboard',
+                label: context.tr('Open My Nursery Dashboard'),
                 icon: Icons.storefront_rounded,
                 onPressed: () {
                   Navigator.pushReplacement(
@@ -204,7 +223,7 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
             ],
 
             PrimaryButton(
-              label: 'Back to Profile',
+              label: context.tr('Back to Profile'),
               outlined: true,
               onPressed: () => Navigator.pop(context),
             ),
@@ -264,7 +283,7 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                title,
+                context.tr(title),
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
@@ -273,7 +292,7 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                subtitle,
+                context.tr(subtitle),
                 style: const TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ],
@@ -298,12 +317,16 @@ class _NurseryApprovalScreenState extends State<NurseryApprovalScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+          Text(context.tr(label),
+              style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
           Expanded(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.dark),
+              style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.dark),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

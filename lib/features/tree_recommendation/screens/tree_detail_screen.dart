@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/primary_button.dart';
 import '../models/climate_data.dart';
@@ -53,7 +54,9 @@ class TreeDetailScreen extends StatelessWidget {
                   fontStyle: FontStyle.italic,
                   color: AppColors.muted)),
           const SizedBox(height: 8),
-          Text('${recommendation.suitabilityPercent}% Suitable',
+          Text(
+              context.tr('{percent}% Suitable').replaceAll(
+                  '{percent}', '${recommendation.suitabilityPercent}'),
               style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -63,45 +66,56 @@ class TreeDetailScreen extends StatelessWidget {
             child: Column(
               children: [
                 _DetailRow(
-                    label: 'Optimal temperature',
+                    label: context.tr('Optimal temperature'),
                     value:
                         '${tree.tempOptMin.toStringAsFixed(0)}–${tree.tempOptMax.toStringAsFixed(0)} °C'),
                 _DetailRow(
-                    label: 'Absolute temperature',
+                    label: context.tr('Absolute temperature'),
                     value:
                         '${tree.tempAbsMin.toStringAsFixed(0)}–${tree.tempAbsMax.toStringAsFixed(0)} °C'),
                 _DetailRow(
-                    label: 'Optimal annual rainfall',
+                    label: context.tr('Optimal annual rainfall'),
                     value:
                         '${tree.rainOptMin.toStringAsFixed(0)}–${tree.rainOptMax.toStringAsFixed(0)} mm'),
                 _DetailRow(
-                    label: 'Absolute annual rainfall',
+                    label: context.tr('Absolute annual rainfall'),
                     value:
                         '${tree.rainAbsMin.toStringAsFixed(0)}–${tree.rainAbsMax.toStringAsFixed(0)} mm'),
                 _DetailRow(
-                    label: 'Optimal soil pH',
+                    label: context.tr('Optimal soil pH'),
                     value:
                         '${tree.phOptMin.toStringAsFixed(1)}–${tree.phOptMax.toStringAsFixed(1)}'),
                 _DetailRow(
-                    label: 'Absolute soil pH',
+                    label: context.tr('Absolute soil pH'),
                     value:
                         '${tree.phAbsMin.toStringAsFixed(1)}–${tree.phAbsMax.toStringAsFixed(1)}'),
                 _DetailRow(
-                    label: 'Spacing',
+                    label: context.tr('Spacing'),
                     value:
                         '${tree.spacingDisplay} (${tree.spacingMeters.toStringAsFixed(2)} m average)'),
-                _DetailRow(label: 'Source', value: tree.source, last: true),
+                _DetailRow(
+                    label: context.tr('Source'),
+                    value: tree.source,
+                    last: true),
               ],
             ),
           ),
           const SizedBox(height: 16),
           Text(
-              'Climate at ${location.name}: ${climate.averageTemperatureC.toStringAsFixed(1)} °C average, ${climate.annualRainfallMm.toStringAsFixed(0)} mm rainfall in ${climate.startYear}.',
+              context
+                  .tr(
+                      'Climate at {location}: {temperature} °C average, {rainfall} mm rainfall in {year}.')
+                  .replaceAll('{location}', location.name)
+                  .replaceAll('{temperature}',
+                      climate.averageTemperatureC.toStringAsFixed(1))
+                  .replaceAll(
+                      '{rainfall}', climate.annualRainfallMm.toStringAsFixed(0))
+                  .replaceAll('{year}', '${climate.startYear}'),
               style: const TextStyle(
                   fontSize: 13, height: 1.45, color: AppColors.muted)),
           const SizedBox(height: 24),
           PrimaryButton(
-            label: 'Create plantation plan',
+            label: context.tr('Create plantation plan'),
             icon: Icons.grid_on_rounded,
             onPressed: () => Navigator.push(
               context,
@@ -135,7 +149,7 @@ class _DetailRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-                child: Text(label,
+                child: Text(context.tr(label),
                     style:
                         const TextStyle(fontSize: 13, color: AppColors.muted))),
             const SizedBox(width: 12),

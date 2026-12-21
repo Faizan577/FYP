@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/climate_data.dart';
 import '../models/land_location.dart';
@@ -119,17 +120,18 @@ class _LoadingView extends StatelessWidget {
             children: [
               const CircularProgressIndicator(color: AppColors.primary),
               const SizedBox(height: 22),
-              Text(message,
+              Text(context.tr(message),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: AppColors.dark)),
               const SizedBox(height: 8),
-              const Text(
-                  'Fetching the last 3 complete years of NASA POWER observations.',
+              Text(
+                  context.tr(
+                      'Fetching the last 3 complete years of NASA POWER observations.'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.muted, height: 1.4)),
+                  style: const TextStyle(color: AppColors.muted, height: 1.4)),
             ],
           ),
         ),
@@ -151,14 +153,14 @@ class _ErrorView extends StatelessWidget {
               const Icon(Icons.cloud_off_outlined,
                   size: 52, color: AppColors.muted),
               const SizedBox(height: 14),
-              Text(message,
+              Text(context.tr(message),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: AppColors.dark, height: 1.45)),
               const SizedBox(height: 18),
               TextButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Try again')),
+                  label: Text(context.tr('Try again'))),
             ],
           ),
         ),
@@ -200,25 +202,34 @@ class _ResultsView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('NASA POWER climate',
-                    style: TextStyle(
+                Text(context.tr('NASA POWER climate'),
+                    style: const TextStyle(
                         fontWeight: FontWeight.w700, color: AppColors.dark)),
                 const SizedBox(height: 8),
-                Text(
-                    'Average Temperature  ${climate.averageTemperatureC.toStringAsFixed(1)} °C'),
-                Text(
-                    'Average Annual Rainfall  ${climate.annualRainfallMm.toStringAsFixed(0)} mm'),
+                Text(context
+                    .tr('Average Temperature  {temperature} °C')
+                    .replaceAll('{temperature}',
+                        climate.averageTemperatureC.toStringAsFixed(1))),
+                Text(context
+                    .tr('Average Annual Rainfall  {rainfall} mm')
+                    .replaceAll('{rainfall}',
+                        climate.annualRainfallMm.toStringAsFixed(0))),
                 const SizedBox(height: 8),
-                const Text('Based on last 3 years NASA POWER climate data'),
-                Text('Data source: ${climate.source}'),
+                Text(context
+                    .tr('Based on last 3 years NASA POWER climate data')),
+                Text('${context.tr('Data source:')} ${climate.source}'),
               ],
             ),
           ),
           const SizedBox(height: 22),
           Text(
             recommendations.isEmpty
-                ? 'No suitable trees found'
-                : '${recommendations.length} suitable ${recommendations.length == 1 ? 'tree' : 'trees'}',
+                ? context.tr('No suitable trees found')
+                : context
+                    .tr(recommendations.length == 1
+                        ? '{count} suitable tree'
+                        : '{count} suitable trees')
+                    .replaceAll('{count}', '${recommendations.length}'),
             style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -227,8 +238,11 @@ class _ResultsView extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             recommendations.isEmpty
-                ? 'The observed climate and soil pH did not match the dataset’s optimal ranges. Try another location or leave soil pH empty.'
-                : 'Based on the observed climate${soilPH == null ? '' : ' and your soil pH'}.',
+                ? context.tr(
+                    'The observed climate and soil pH did not match the dataset’s optimal ranges. Try another location or leave soil pH empty.')
+                : context.tr(soilPH == null
+                    ? 'Based on the observed climate.'
+                    : 'Based on the observed climate and your soil pH.'),
             style: const TextStyle(
                 fontSize: 13, height: 1.4, color: AppColors.muted),
           ),
@@ -304,15 +318,18 @@ class _TreeRecommendationCard extends StatelessWidget {
                             fontStyle: FontStyle.italic,
                             color: AppColors.muted)),
                     const SizedBox(height: 7),
-                    Text('${recommendation.suitabilityPercent}% Suitable',
+                    Text(
+                        context.tr('{percent}% Suitable').replaceAll(
+                            '{percent}',
+                            '${recommendation.suitabilityPercent}'),
                         style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: AppColors.primary)),
                     const SizedBox(height: 2),
                     const SizedBox(height: 4),
-                    const Text('Suitable because:',
-                        style: TextStyle(
+                    Text(context.tr('Suitable because:'),
+                        style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
                             color: AppColors.dark)),
@@ -325,7 +342,7 @@ class _TreeRecommendationCard extends StatelessWidget {
                                 size: 13, color: AppColors.primary),
                             const SizedBox(width: 4),
                             Expanded(
-                              child: Text(reason,
+                              child: Text(context.tr(reason),
                                   style: const TextStyle(
                                       fontSize: 11.5, color: AppColors.muted)),
                             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/user_profile.dart';
 import '../../navigation/protected_feature_navigation.dart';
@@ -51,8 +52,11 @@ class _SignupScreenState extends State<SignupScreen> {
       if (!mounted) return;
       if (!created) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('An account with this email already exists.')),
+          SnackBar(
+            content: Text(
+              context.tr('An account with this email already exists.'),
+            ),
+          ),
         );
         return;
       }
@@ -65,9 +69,12 @@ class _SignupScreenState extends State<SignupScreen> {
       debugPrint('Account creation failed: $error');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-              'Unable to create your account right now. Please try again.'),
+            context.tr(
+              'Unable to create your account right now. Please try again.',
+            ),
+          ),
         ),
       );
     }
@@ -90,8 +97,8 @@ class _SignupScreenState extends State<SignupScreen> {
             children: [
               const BaghbaniLogo(size: 42),
               const SizedBox(height: 18),
-              const Text(
-                'Create account',
+              Text(
+                context.tr('Create account'),
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w700,
@@ -99,21 +106,21 @@ class _SignupScreenState extends State<SignupScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Join the Baghbani growing ecosystem',
+              Text(
+                context.tr('Join the Baghbani growing ecosystem'),
                 style: TextStyle(color: AppColors.muted, fontSize: 14.5),
               ),
               const SizedBox(height: 24),
               _field(
                 controller: _name,
-                label: 'Full name',
+                label: context.tr('Full name'),
                 hint: 'e.g. Faizan Umar',
                 icon: Icons.person_outline_rounded,
               ),
               const SizedBox(height: 14),
               _field(
                 controller: _email,
-                label: 'Email address',
+                label: context.tr('Email address'),
                 hint: 'name@example.com',
                 icon: Icons.mail_outline_rounded,
                 keyboard: TextInputType.emailAddress,
@@ -122,7 +129,7 @@ class _SignupScreenState extends State<SignupScreen> {
               const SizedBox(height: 14),
               _field(
                 controller: _password,
-                label: 'Password',
+                label: context.tr('Password'),
                 hint: '••••••••',
                 icon: Icons.lock_outline_rounded,
                 obscure: _obscure,
@@ -139,7 +146,7 @@ class _SignupScreenState extends State<SignupScreen> {
               const SizedBox(height: 14),
               _field(
                 controller: _phone,
-                label: 'Phone number',
+                label: context.tr('Phone number'),
                 hint: '0300 1234567',
                 icon: Icons.phone_outlined,
                 keyboard: TextInputType.phone,
@@ -147,13 +154,13 @@ class _SignupScreenState extends State<SignupScreen> {
               const SizedBox(height: 14),
               _field(
                 controller: _location,
-                label: 'City or location',
+                label: context.tr('City or location'),
                 hint: 'e.g. Lahore, Punjab',
                 icon: Icons.location_on_outlined,
               ),
               const SizedBox(height: 24),
               PrimaryButton(
-                label: 'Create account',
+                label: context.tr('Create account'),
                 busy: auth.isLoading,
                 onPressed: auth.isLoading ? null : _submit,
               ),
@@ -161,8 +168,8 @@ class _SignupScreenState extends State<SignupScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
-                    'Already have an account? ',
+                  Text(
+                    context.tr('Already have an account? '),
                     style: TextStyle(color: AppColors.muted),
                   ),
                   TextButton(
@@ -174,8 +181,8 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                       ),
                     ),
-                    child: const Text(
-                      'Sign in',
+                    child: Text(
+                      context.tr('Sign in'),
                       style: TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,
@@ -200,27 +207,28 @@ class _SignupScreenState extends State<SignupScreen> {
     bool obscure = false,
     Widget? suffix,
     bool validateEmail = false,
-  }) => TextFormField(
-    controller: controller,
-    keyboardType: keyboard,
-    obscureText: obscure,
-    decoration: InputDecoration(
-      labelText: label,
-      hintText: hint,
-      prefixIcon: Icon(icon, color: AppColors.muted),
-      suffixIcon: suffix,
-    ),
-    validator: (value) {
-      if (value == null || value.trim().isEmpty) {
-        return 'Please enter your $label';
-      }
-      if (validateEmail && (!value.contains('@') || !value.contains('.'))) {
-        return 'Enter a valid email address';
-      }
-      if (obscure && value.length < 6) {
-        return 'Use at least 6 characters';
-      }
-      return null;
-    },
-  );
+  }) =>
+      TextFormField(
+        controller: controller,
+        keyboardType: keyboard,
+        obscureText: obscure,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          prefixIcon: Icon(icon, color: AppColors.muted),
+          suffixIcon: suffix,
+        ),
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) {
+            return '${context.tr('Please enter your')} $label';
+          }
+          if (validateEmail && (!value.contains('@') || !value.contains('.'))) {
+            return context.tr('Enter a valid email address');
+          }
+          if (obscure && value.length < 6) {
+            return context.tr('Use at least 6 characters');
+          }
+          return null;
+        },
+      );
 }

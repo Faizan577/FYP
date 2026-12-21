@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/nursery.dart';
 import '../../providers/auth_scope.dart';
@@ -22,7 +23,8 @@ class _RegisterNurseryScreenState extends State<RegisterNurseryScreen> {
   final _cityController = TextEditingController(text: 'Lahore');
   final _locationController = TextEditingController(text: 'Gulberg / Cantt');
   final _descriptionController = TextEditingController();
-  final _hoursController = TextEditingController(text: '8:00 AM - 7:30 PM (Daily)');
+  final _hoursController =
+      TextEditingController(text: '8:00 AM - 7:30 PM (Daily)');
   final _service = NurseryService();
 
   bool _isSubmitting = false;
@@ -31,13 +33,21 @@ class _RegisterNurseryScreenState extends State<RegisterNurseryScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final user = AuthScope.of(context).profile;
-    if (_ownerNameController.text.isEmpty && user?.name != null && !user!.isGuest) {
+    if (_ownerNameController.text.isEmpty &&
+        user?.name != null &&
+        !user!.isGuest) {
       _ownerNameController.text = user.name;
     }
-    if (_phoneController.text.isEmpty && user?.phone != null && !user!.isGuest && user.phone != 'Not set') {
+    if (_phoneController.text.isEmpty &&
+        user?.phone != null &&
+        !user!.isGuest &&
+        user.phone != 'Not set') {
       _phoneController.text = user.phone;
     }
-    if (_addressController.text.isEmpty && user?.location != null && !user!.isGuest && user.location != 'Not set') {
+    if (_addressController.text.isEmpty &&
+        user?.location != null &&
+        !user!.isGuest &&
+        user.location != 'Not set') {
       _addressController.text = user.location;
     }
   }
@@ -60,7 +70,8 @@ class _RegisterNurseryScreenState extends State<RegisterNurseryScreen> {
     setState(() => _isSubmitting = true);
 
     final user = AuthScope.of(context).profile;
-    final userId = user?.email ?? 'user_owner_${DateTime.now().millisecondsSinceEpoch}';
+    final userId =
+        user?.email ?? 'user_owner_${DateTime.now().millisecondsSinceEpoch}';
     final nurseryId = 'nurs_${DateTime.now().millisecondsSinceEpoch}';
 
     final nursery = Nursery(
@@ -104,7 +115,7 @@ class _RegisterNurseryScreenState extends State<RegisterNurseryScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('Register Your Nursery'),
+        title: Text(context.tr('Register Your Nursery')),
       ),
       body: Form(
         key: _form,
@@ -125,13 +136,14 @@ class _RegisterNurseryScreenState extends State<RegisterNurseryScreen> {
                   ),
                 ],
               ),
-              child: const Column(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.storefront_rounded, color: AppColors.sageLight, size: 36),
+                  Icon(Icons.storefront_rounded,
+                      color: AppColors.sageLight, size: 36),
                   SizedBox(height: 12),
                   Text(
-                    'Join the Baghbani Nursery Network',
+                    context.tr('Join the Baghbani Nursery Network'),
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
@@ -141,8 +153,11 @@ class _RegisterNurseryScreenState extends State<RegisterNurseryScreen> {
                   ),
                   SizedBox(height: 6),
                   Text(
-                    'List your plant inventory, receive pickup orders directly from local plant lovers, and expand your business.',
-                    style: TextStyle(fontSize: 13, color: AppColors.sageLight, height: 1.45),
+                    context.tr(
+                      'List your plant inventory, receive pickup orders directly from local plant lovers, and expand your business.',
+                    ),
+                    style: TextStyle(
+                        fontSize: 13, color: AppColors.sageLight, height: 1.45),
                   ),
                 ],
               ),
@@ -150,54 +165,63 @@ class _RegisterNurseryScreenState extends State<RegisterNurseryScreen> {
             const SizedBox(height: 24),
 
             // Form Fields
-            _sectionHeader('Nursery Information'),
+            _sectionHeader(context.tr('Nursery Information')),
             const SizedBox(height: 12),
 
-            _label('Nursery Name *'),
+            _label(context.tr('Nursery Name *')),
             TextFormField(
               controller: _nurseryNameController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Flora Greens Botanical Nursery',
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. Flora Greens Botanical Nursery'),
                 prefixIcon: Icon(Icons.store_outlined, color: AppColors.muted),
               ),
-              validator: (v) => v == null || v.trim().isEmpty ? 'Enter your nursery name' : null,
+              validator: (v) => v == null || v.trim().isEmpty
+                  ? context.tr('Enter your nursery name')
+                  : null,
             ),
             const SizedBox(height: 16),
 
-            _label('Owner / Manager Name *'),
+            _label(context.tr('Owner / Manager Name *')),
             TextFormField(
               controller: _ownerNameController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Muhammad Aslam',
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. Muhammad Aslam'),
                 prefixIcon: Icon(Icons.person_outline, color: AppColors.muted),
               ),
-              validator: (v) => v == null || v.trim().isEmpty ? 'Enter owner name' : null,
+              validator: (v) => v == null || v.trim().isEmpty
+                  ? context.tr('Enter owner name')
+                  : null,
             ),
             const SizedBox(height: 16),
 
-            _label('Contact Phone Number *'),
+            _label(context.tr('Contact Phone Number *')),
             TextFormField(
               controller: _phoneController,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                hintText: 'e.g. 0300 1234567',
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. 0300 1234567'),
                 prefixIcon: Icon(Icons.phone_outlined, color: AppColors.muted),
               ),
-              validator: (v) => v == null || v.trim().isEmpty ? 'Enter contact phone' : null,
+              validator: (v) => v == null || v.trim().isEmpty
+                  ? context.tr('Enter contact phone')
+                  : null,
             ),
             const SizedBox(height: 22),
 
-            _sectionHeader('Location & Hours'),
+            _sectionHeader(context.tr('Location & Hours')),
             const SizedBox(height: 12),
 
-            _label('Physical Street Address *'),
+            _label(context.tr('Physical Street Address *')),
             TextFormField(
               controller: _addressController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Plot 12-B, Canal Bank Road',
-                prefixIcon: Icon(Icons.location_on_outlined, color: AppColors.muted),
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. Plot 12-B, Canal Bank Road'),
+                prefixIcon:
+                    Icon(Icons.location_on_outlined, color: AppColors.muted),
               ),
-              validator: (v) => v == null || v.trim().isEmpty ? 'Enter nursery street address' : null,
+              validator: (v) => v == null || v.trim().isEmpty
+                  ? context.tr('Enter nursery street address')
+                  : null,
             ),
             const SizedBox(height: 16),
 
@@ -207,14 +231,17 @@ class _RegisterNurseryScreenState extends State<RegisterNurseryScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _label('City *'),
+                      _label(context.tr('City *')),
                       TextFormField(
                         controller: _cityController,
-                        decoration: const InputDecoration(
-                          hintText: 'e.g. Lahore',
-                          prefixIcon: Icon(Icons.location_city_outlined, color: AppColors.muted),
+                        decoration: InputDecoration(
+                          hintText: context.tr('e.g. Lahore'),
+                          prefixIcon: Icon(Icons.location_city_outlined,
+                              color: AppColors.muted),
                         ),
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Enter city' : null,
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? context.tr('Enter city')
+                            : null,
                       ),
                     ],
                   ),
@@ -224,12 +251,13 @@ class _RegisterNurseryScreenState extends State<RegisterNurseryScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _label('Area / Sector'),
+                      _label(context.tr('Area / Sector')),
                       TextFormField(
                         controller: _locationController,
-                        decoration: const InputDecoration(
-                          hintText: 'e.g. Gulberg',
-                          prefixIcon: Icon(Icons.map_outlined, color: AppColors.muted),
+                        decoration: InputDecoration(
+                          hintText: context.tr('e.g. Gulberg'),
+                          prefixIcon:
+                              Icon(Icons.map_outlined, color: AppColors.muted),
                         ),
                       ),
                     ],
@@ -239,26 +267,31 @@ class _RegisterNurseryScreenState extends State<RegisterNurseryScreen> {
             ),
             const SizedBox(height: 16),
 
-            _label('Opening Hours *'),
+            _label(context.tr('Opening Hours *')),
             TextFormField(
               controller: _hoursController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. 8:00 AM - 7:30 PM (Daily)',
-                prefixIcon: Icon(Icons.access_time_rounded, color: AppColors.muted),
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. 8:00 AM - 7:30 PM (Daily)'),
+                prefixIcon:
+                    Icon(Icons.access_time_rounded, color: AppColors.muted),
               ),
-              validator: (v) => v == null || v.trim().isEmpty ? 'Enter opening hours' : null,
+              validator: (v) => v == null || v.trim().isEmpty
+                  ? context.tr('Enter opening hours')
+                  : null,
             ),
             const SizedBox(height: 22),
 
-            _sectionHeader('Nursery Description & Plants'),
+            _sectionHeader(context.tr('Nursery Description & Plants')),
             const SizedBox(height: 12),
 
-            _label('About Your Nursery'),
+            _label(context.tr('About Your Nursery')),
             TextFormField(
               controller: _descriptionController,
               maxLines: 3,
-              decoration: const InputDecoration(
-                hintText: 'Describe your plant varieties, fruit saplings, soil fertilizers, and nursery specialty…',
+              decoration: InputDecoration(
+                hintText: context.tr(
+                  'Describe your plant varieties, fruit saplings, soil fertilizers, and nursery specialty…',
+                ),
                 alignLabelWithHint: true,
               ),
             ),
@@ -283,21 +316,22 @@ class _RegisterNurseryScreenState extends State<RegisterNurseryScreen> {
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.dark),
+          style: const TextStyle(
+              fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.dark),
         ),
       ],
     );
   }
 
   Widget _label(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 13.5,
-        fontWeight: FontWeight.w600,
-        color: AppColors.dark,
-      ),
-    ),
-  );
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+            color: AppColors.dark,
+          ),
+        ),
+      );
 }

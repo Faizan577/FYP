@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/auth_scope.dart';
 import '../../widgets/baghbani_logo.dart';
@@ -23,8 +24,8 @@ class WelcomeScreen extends StatelessWidget {
               // Logo from Figma (node 3:367)
               const BaghbaniLogo(size: 46),
               const SizedBox(height: 14),
-              const Text(
-                'Welcome to BaghBani',
+              Text(
+                context.tr('Welcome to BaghBani'),
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w700,
@@ -33,8 +34,8 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Smart farming and gardening, all in one place.',
+              Text(
+                context.tr('Smart farming and gardening, all in one place.'),
                 style: TextStyle(
                   fontSize: 15,
                   color: AppColors.muted,
@@ -108,8 +109,8 @@ class WelcomeScreen extends StatelessWidget {
                       (_) => false,
                     );
                   },
-                  child: const Text(
-                    'Continue as Guest',
+                  child: Text(
+                    context.tr('Continue as Guest'),
                     style: TextStyle(
                       color: AppColors.secondary,
                       fontSize: 15,
@@ -167,7 +168,7 @@ class _FeatureCard extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            title,
+            context.tr(title),
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
@@ -176,7 +177,7 @@ class _FeatureCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            subtitle,
+            context.tr(subtitle),
             style: const TextStyle(
               fontSize: 11.5,
               color: AppColors.muted,

@@ -1,14 +1,26 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/cart_item.dart';
 import '../models/nursery.dart';
 import '../models/plant.dart';
 import '../models/plant_order.dart';
+import 'database_service.dart';
+import 'nursery_dao.dart';
 
 class NurseryService {
+  NurseryService({DatabaseService? databaseService})
+      : _dao = NurseryDao(databaseService ?? DatabaseService());
+
   static const _nurseriesKey = 'baghbani.nurseries';
   static const _plantsKey = 'baghbani.plants';
   static const _ordersKey = 'baghbani.orders';
   static const _wishlistKey = 'baghbani.wishlist';
+  static const _defaultWishlist = ['plant_1', 'plant_4'];
+
+  final NurseryDao _dao;
+  Future<void>? _initializing;
 
   // Seed sample nurseries in Pakistan
   static final List<Nursery> _seedNurseries = [
@@ -343,83 +355,34 @@ class NurseryService {
   // --------------------------------------------------
 
   Future<List<Nursery>> getNurseries() async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_nurseriesKey) ?? [];
-    final custom = customRaw.map((e) {
-      return Nursery.fromJson(jsonDecode(e) as Map<String, dynamic>);
-    }).toList();
-
-    return [...custom, ..._seedNurseries];
+    await _ensureInitialized();
+    return _dao.getNurseries();
   }
 
   Future<Nursery?> getNurseryById(String id) async {
-    final list = await getNurseries();
-    try {
-      return list.firstWhere((n) => n.id == id);
-    } catch (_) {
-      return null;
-    }
+    await _ensureInitialized();
+    return _dao.getNurseryById(id);
   }
 
   Future<Nursery?> getUserNursery(String userId) async {
-    final list = await getNurseries();
-    try {
-      return list.firstWhere((n) => n.ownerUserId == userId);
-    } catch (_) {
-      return null;
-    }
+    await _ensureInitialized();
+    return _dao.getUserNursery(userId);
   }
 
   Future<void> registerNursery(Nursery nursery) async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_nurseriesKey) ?? [];
-    // remove existing if any
-    customRaw.removeWhere((e) {
-      final map = jsonDecode(e) as Map<String, dynamic>;
-      return map['ownerUserId'] == nursery.ownerUserId || map['id'] == nursery.id;
-    });
-    customRaw.insert(0, jsonEncode(nursery.toJson()));
-    await prefs.setStringList(_nurseriesKey, customRaw);
+    await _ensureInitialized();
+    await _dao.registerNursery(nursery);
   }
 
   Future<void> updateNurseryStatus(String nurseryId, String status) async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_nurseriesKey) ?? [];
-    final updated = <String>[];
-    bool found = false;
-
-    for (final raw in customRaw) {
-      final map = jsonDecode(raw) as Map<String, dynamic>;
-      if (map['id'] == nurseryId) {
-        map['approvalStatus'] = status;
-        updated.add(jsonEncode(map));
-        found = true;
-      } else {
-        updated.add(raw);
-      }
-    }
-
-    if (!found) {
-      // check seed nurseries and create an override
-      for (final seed in _seedNurseries) {
-        if (seed.id == nurseryId) {
-          final copy = seed.copyWith(approvalStatus: status);
-          updated.insert(0, jsonEncode(copy.toJson()));
-          break;
-        }
-      }
-    }
-
-    await prefs.setStringList(_nurseriesKey, updated);
+    await _ensureInitialized();
+    await _dao.updateNurseryStatus(nurseryId, status);
   }
 
   Future<void> updateNursery(Nursery nursery) async {
-    await registerNursery(nursery);
+    await _ensureInitialized();
+    await _dao.updateNursery(nursery);
   }
-
-  // --------------------------------------------------
-  // PLANT METHODS
-  // --------------------------------------------------
 
   Future<List<Plant>> getAllPlants() => getPlants();
 
@@ -428,152 +391,59 @@ class NurseryService {
     String? category,
     String? query,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_plantsKey) ?? [];
-    final custom = customRaw.map((e) {
-      return Plant.fromJson(jsonDecode(e) as Map<String, dynamic>);
-    }).toList();
-
-    List<Plant> all = [...custom, ..._seedPlants];
-
-    if (nurseryId != null && nurseryId.isNotEmpty) {
-      all = all.where((p) => p.nurseryId == nurseryId).toList();
-    }
-
-    if (category != null && category.isNotEmpty && category != 'All') {
-      all = all.where((p) => p.category.toLowerCase() == category.toLowerCase()).toList();
-    }
-
-    if (query != null && query.trim().isNotEmpty) {
-      final q = query.trim().toLowerCase();
-      all = all.where((p) {
-        return p.name.toLowerCase().contains(q) ||
-            p.scientificName.toLowerCase().contains(q) ||
-            p.category.toLowerCase().contains(q) ||
-            p.nurseryName.toLowerCase().contains(q);
-      }).toList();
-    }
-
-    return all;
+    await _ensureInitialized();
+    return _dao.getPlants(
+        nurseryId: nurseryId, category: category, query: query);
   }
 
   Future<Plant?> getPlantById(String id) async {
-    final list = await getPlants();
-    try {
-      return list.firstWhere((p) => p.id == id);
-    } catch (_) {
-      return null;
-    }
+    await _ensureInitialized();
+    return _dao.getPlantById(id);
   }
 
   Future<void> addPlant(Plant plant) async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_plantsKey) ?? [];
-    customRaw.insert(0, jsonEncode(plant.toJson()));
-    await prefs.setStringList(_plantsKey, customRaw);
+    await _ensureInitialized();
+    await _dao.addPlant(plant);
   }
 
   Future<void> updatePlant(Plant plant) async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_plantsKey) ?? [];
-    final updated = <String>[];
-    bool replaced = false;
-
-    for (final raw in customRaw) {
-      final map = jsonDecode(raw) as Map<String, dynamic>;
-      if (map['id'] == plant.id) {
-        updated.add(jsonEncode(plant.toJson()));
-        replaced = true;
-      } else {
-        updated.add(raw);
-      }
-    }
-
-    if (!replaced) {
-      updated.insert(0, jsonEncode(plant.toJson()));
-    }
-
-    await prefs.setStringList(_plantsKey, updated);
+    await _ensureInitialized();
+    await _dao.updatePlant(plant);
   }
 
   Future<void> deletePlant(String plantId) async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_plantsKey) ?? [];
-    customRaw.removeWhere((raw) {
-      final map = jsonDecode(raw) as Map<String, dynamic>;
-      return map['id'] == plantId;
-    });
-    await prefs.setStringList(_plantsKey, customRaw);
+    await _ensureInitialized();
+    await _dao.deletePlant(plantId);
   }
 
-  // --------------------------------------------------
-  // ORDER METHODS
-  // --------------------------------------------------
-
   Future<List<PlantOrder>> getAllOrders() async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_ordersKey) ?? [];
-    final custom = customRaw.map((e) {
-      return PlantOrder.fromJson(jsonDecode(e) as Map<String, dynamic>);
-    }).toList();
-
-    return [...custom, ..._seedOrders];
+    await _ensureInitialized();
+    return _dao.getAllOrders();
   }
 
   Future<void> placeOrder(PlantOrder order) async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_ordersKey) ?? [];
-    customRaw.insert(0, jsonEncode(order.toJson()));
-    await prefs.setStringList(_ordersKey, customRaw);
+    await _ensureInitialized();
+    await _dao.placeOrder(order);
   }
 
   Future<List<PlantOrder>> getOrdersForUser(String userId) async {
-    final list = await getAllOrders();
-    return list.where((o) => o.buyerUserId == userId || o.buyerUserId == 'demo_user').toList();
+    await _ensureInitialized();
+    return _dao.getOrdersForUser(userId);
   }
 
   Future<List<PlantOrder>> getOrdersForNursery(String nurseryId) async {
-    final list = await getAllOrders();
-    return list.where((o) => o.nurseryId == nurseryId).toList();
+    await _ensureInitialized();
+    return _dao.getOrdersForNursery(nurseryId);
   }
 
   Future<void> updateOrderStatus(String orderId, String newStatus) async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_ordersKey) ?? [];
-    final updated = <String>[];
-    bool found = false;
-
-    for (final raw in customRaw) {
-      final map = jsonDecode(raw) as Map<String, dynamic>;
-      if (map['id'] == orderId) {
-        map['status'] = newStatus;
-        updated.add(jsonEncode(map));
-        found = true;
-      } else {
-        updated.add(raw);
-      }
-    }
-
-    if (!found) {
-      for (final seed in _seedOrders) {
-        if (seed.id == orderId) {
-          final copy = seed.copyWith(status: newStatus);
-          updated.insert(0, jsonEncode(copy.toJson()));
-          break;
-        }
-      }
-    }
-
-    await prefs.setStringList(_ordersKey, updated);
+    await _ensureInitialized();
+    await _dao.updateOrderStatus(orderId, newStatus);
   }
 
-  // --------------------------------------------------
-  // WISHLIST METHODS
-  // --------------------------------------------------
-
   Future<List<String>> getWishlist(String userId) async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getStringList('${_wishlistKey}_$userId') ?? ['plant_1', 'plant_4'];
+    await _ensureInitialized();
+    return _dao.getWishlist(userId, defaultPlantIds: _defaultWishlist);
   }
 
   Future<bool> isPlantInWishlist(String userId, String plantId) async {
@@ -582,20 +452,132 @@ class NurseryService {
   }
 
   Future<bool> toggleWishlist(String userId, String plantId) async {
-    final prefs = await SharedPreferences.getInstance();
-    final list = await getWishlist(userId);
-    final key = '${_wishlistKey}_$userId';
-    bool nowInWishlist = false;
+    await _ensureInitialized();
+    return _dao.toggleWishlist(
+      userId,
+      plantId,
+      defaultPlantIds: _defaultWishlist,
+    );
+  }
 
-    if (list.contains(plantId)) {
-      list.remove(plantId);
-      nowInWishlist = false;
-    } else {
-      list.add(plantId);
-      nowInWishlist = true;
+  Future<List<CartItem>> getCartItems(String userId) async {
+    await _ensureInitialized();
+    return _dao.getCartItems(userId);
+  }
+
+  Future<void> addToCart({
+    required String userId,
+    required Plant plant,
+    int quantity = 1,
+  }) async {
+    await _ensureInitialized();
+    await _dao.addToCart(userId: userId, plant: plant, quantity: quantity);
+  }
+
+  Future<void> updateCartQuantity({
+    required String userId,
+    required String plantId,
+    required int quantity,
+  }) async {
+    await _ensureInitialized();
+    await _dao.updateCartQuantity(
+      userId: userId,
+      plantId: plantId,
+      quantity: quantity,
+    );
+  }
+
+  Future<void> removeFromCart({
+    required String userId,
+    required String plantId,
+  }) async {
+    await _ensureInitialized();
+    await _dao.removeFromCart(userId: userId, plantId: plantId);
+  }
+
+  Future<double> getCartTotal(String userId) async {
+    await _ensureInitialized();
+    return _dao.getCartTotal(userId);
+  }
+
+  Future<List<PlantOrder>> checkoutCart({
+    required String userId,
+    required String buyerName,
+    required String buyerPhone,
+    required String pickupAddress,
+    String paymentMethod = 'Cash on Pickup',
+    String? pickupNotes,
+  }) async {
+    await _ensureInitialized();
+    return _dao.checkoutCart(
+      userId: userId,
+      buyerName: buyerName,
+      buyerPhone: buyerPhone,
+      pickupAddress: pickupAddress,
+      paymentMethod: paymentMethod,
+      pickupNotes: pickupNotes,
+    );
+  }
+
+  Future<void> close() => _dao.close();
+
+  Future<void> _ensureInitialized() async {
+    final pending = _initializing;
+    if (pending != null) {
+      await pending;
+      return;
     }
 
-    await prefs.setStringList(key, list);
-    return nowInWishlist;
+    final initialization = _initializeDatabase();
+    _initializing = initialization;
+    try {
+      await initialization;
+    } catch (_) {
+      _initializing = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _initializeDatabase() async {
+    final prefs = await SharedPreferences.getInstance();
+    final legacyNurseries = (prefs.getStringList(_nurseriesKey) ?? [])
+        .map((raw) => Nursery.fromJson(
+              jsonDecode(raw) as Map<String, dynamic>,
+            ))
+        .toList();
+    final legacyPlants = (prefs.getStringList(_plantsKey) ?? [])
+        .map((raw) => Plant.fromJson(
+              jsonDecode(raw) as Map<String, dynamic>,
+            ))
+        .toList();
+    final legacyOrders = (prefs.getStringList(_ordersKey) ?? [])
+        .map((raw) => PlantOrder.fromJson(
+              jsonDecode(raw) as Map<String, dynamic>,
+            ))
+        .toList();
+    final legacyFavorites = <String, List<String>>{};
+    for (final key in prefs.getKeys().where(
+          (key) => key.startsWith('${_wishlistKey}_'),
+        )) {
+      legacyFavorites[key.substring(_wishlistKey.length + 1)] =
+          prefs.getStringList(key) ?? [];
+    }
+
+    await _dao.initialize(
+      seedNurseries: _seedNurseries,
+      seedPlants: _seedPlants,
+      seedOrders: _seedOrders,
+      legacyNurseries: legacyNurseries,
+      legacyPlants: legacyPlants,
+      legacyOrders: legacyOrders,
+      legacyFavorites: legacyFavorites,
+    );
+
+    await prefs.remove(_nurseriesKey);
+    await prefs.remove(_plantsKey);
+    await prefs.remove(_ordersKey);
+    for (final key in legacyFavorites.keys) {
+      await prefs.remove('${_wishlistKey}_$key');
+    }
   }
 }

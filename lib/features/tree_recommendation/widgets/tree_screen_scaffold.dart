@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class TreeScreenScaffold extends StatelessWidget {
@@ -14,7 +15,7 @@ class TreeScreenScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(title: Text(context.tr(title))),
         body: SafeArea(
           top: false,
           child: child,

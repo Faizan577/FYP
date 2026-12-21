@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/primary_button.dart';
 import '../../auth/login_screen.dart';
@@ -60,7 +61,8 @@ class LoginRequiredDialog extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.soft,
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.primary.withValues(alpha: 0.2), width: 1.5),
+              border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.2), width: 1.5),
             ),
             child: const Icon(
               Icons.lock_person_rounded,
@@ -70,8 +72,8 @@ class LoginRequiredDialog extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          const Text(
-            'Account Required',
+          Text(
+            context.tr('Account Required'),
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -81,7 +83,11 @@ class LoginRequiredDialog extends StatelessWidget {
           const SizedBox(height: 8),
 
           Text(
-            'You are currently exploring as a guest. Please sign in or create a Baghbani account to $actionName.',
+            context
+                .tr(
+                  'You are currently exploring as a guest. Please sign in or create a Baghbani account to {action}.',
+                )
+                .replaceAll('{action}', context.tr(actionName)),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 14,
@@ -92,7 +98,7 @@ class LoginRequiredDialog extends StatelessWidget {
           const SizedBox(height: 24),
 
           PrimaryButton(
-            label: 'Sign In to Continue',
+            label: context.tr('Sign In to Continue'),
             onPressed: () {
               Navigator.pop(context);
               Navigator.push(
@@ -106,7 +112,7 @@ class LoginRequiredDialog extends StatelessWidget {
           const SizedBox(height: 12),
 
           PrimaryButton(
-            label: 'Create an Account',
+            label: context.tr('Create an Account'),
             outlined: true,
             onPressed: () {
               Navigator.pop(context);
@@ -122,8 +128,8 @@ class LoginRequiredDialog extends StatelessWidget {
 
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Cancel',
+            child: Text(
+              context.tr('Cancel'),
               style: TextStyle(
                 color: AppColors.muted,
                 fontWeight: FontWeight.w600,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/nursery.dart';
 import '../../models/plant.dart';
@@ -109,7 +110,13 @@ class _AddPlantScreenState extends State<AddPlantScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(isEdit ? 'Plant updated successfully!' : 'Plant added to nursery inventory!'),
+        content: Text(
+          context.tr(
+            isEdit
+                ? 'Plant updated successfully!'
+                : 'Plant added to nursery inventory!',
+          ),
+        ),
         backgroundColor: AppColors.primary,
       ),
     );
@@ -126,7 +133,7 @@ class _AddPlantScreenState extends State<AddPlantScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: Text(isEdit ? 'Edit Plant' : 'Add New Plant'),
+        title: Text(context.tr(isEdit ? 'Edit Plant' : 'Add New Plant')),
       ),
       body: Form(
         key: _form,
@@ -134,14 +141,14 @@ class _AddPlantScreenState extends State<AddPlantScreen> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
           children: [
             // Category Selector Chips
-            _label('Plant Category *'),
+            _label(context.tr('Plant Category *')),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: _categories.map((cat) {
                 final isSelected = _selectedCategory == cat;
                 return ChoiceChip(
-                  label: Text(cat),
+                  label: Text(context.tr(cat)),
                   selected: isSelected,
                   selectedColor: AppColors.primary,
                   backgroundColor: AppColors.white,
@@ -153,7 +160,8 @@ class _AddPlantScreenState extends State<AddPlantScreen> {
                   side: BorderSide(
                     color: isSelected ? AppColors.primary : AppColors.border,
                   ),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                   onSelected: (val) {
                     if (val) setState(() => _selectedCategory = cat);
                   },
@@ -162,23 +170,27 @@ class _AddPlantScreenState extends State<AddPlantScreen> {
             ),
             const SizedBox(height: 20),
 
-            _label('Plant Common Name *'),
+            _label(context.tr('Plant Common Name *')),
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Ficus Lyrata (Fiddle Leaf Fig)',
-                prefixIcon: Icon(Icons.local_florist_outlined, color: AppColors.muted),
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. Ficus Lyrata (Fiddle Leaf Fig)'),
+                prefixIcon:
+                    Icon(Icons.local_florist_outlined, color: AppColors.muted),
               ),
-              validator: (v) => v == null || v.trim().isEmpty ? 'Enter plant common name' : null,
+              validator: (v) => v == null || v.trim().isEmpty
+                  ? context.tr('Enter plant common name')
+                  : null,
             ),
             const SizedBox(height: 16),
 
-            _label('Scientific / Botanical Name'),
+            _label(context.tr('Scientific / Botanical Name')),
             TextFormField(
               controller: _scientificController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Ficus lyrata',
-                prefixIcon: Icon(Icons.psychology_alt_outlined, color: AppColors.muted),
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. Ficus lyrata'),
+                prefixIcon:
+                    Icon(Icons.psychology_alt_outlined, color: AppColors.muted),
               ),
             ),
             const SizedBox(height: 16),
@@ -189,17 +201,22 @@ class _AddPlantScreenState extends State<AddPlantScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _label('Price (Rs.) *'),
+                      _label(context.tr('Price (Rs.) *')),
                       TextFormField(
                         controller: _priceController,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          hintText: 'e.g. 850',
-                          prefixIcon: Icon(Icons.payments_outlined, color: AppColors.muted),
+                        decoration: InputDecoration(
+                          hintText: context.tr('e.g. 850'),
+                          prefixIcon: Icon(Icons.payments_outlined,
+                              color: AppColors.muted),
                         ),
                         validator: (v) {
-                          if (v == null || v.trim().isEmpty) return 'Enter price';
-                          if (double.tryParse(v) == null) return 'Invalid price';
+                          if (v == null || v.trim().isEmpty) {
+                            return context.tr('Enter price');
+                          }
+                          if (double.tryParse(v) == null) {
+                            return context.tr('Invalid price');
+                          }
                           return null;
                         },
                       ),
@@ -211,17 +228,22 @@ class _AddPlantScreenState extends State<AddPlantScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _label('Stock Quantity *'),
+                      _label(context.tr('Stock Quantity *')),
                       TextFormField(
                         controller: _quantityController,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          hintText: 'e.g. 25',
-                          prefixIcon: Icon(Icons.inventory_2_outlined, color: AppColors.muted),
+                        decoration: InputDecoration(
+                          hintText: context.tr('e.g. 25'),
+                          prefixIcon: Icon(Icons.inventory_2_outlined,
+                              color: AppColors.muted),
                         ),
                         validator: (v) {
-                          if (v == null || v.trim().isEmpty) return 'Enter stock';
-                          if (int.tryParse(v) == null) return 'Invalid number';
+                          if (v == null || v.trim().isEmpty) {
+                            return context.tr('Enter stock');
+                          }
+                          if (int.tryParse(v) == null) {
+                            return context.tr('Invalid number');
+                          }
                           return null;
                         },
                       ),
@@ -232,22 +254,24 @@ class _AddPlantScreenState extends State<AddPlantScreen> {
             ),
             const SizedBox(height: 16),
 
-            _label('Plant Height / Size'),
+            _label(context.tr('Plant Height / Size')),
             TextFormField(
               controller: _heightController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. 2 - 3 Feet (Potted)',
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. 2 - 3 Feet (Potted)'),
                 prefixIcon: Icon(Icons.height_rounded, color: AppColors.muted),
               ),
             ),
             const SizedBox(height: 16),
 
-            _label('Plant Description & Care Instructions'),
+            _label(context.tr('Plant Description & Care Instructions')),
             TextFormField(
               controller: _descriptionController,
               maxLines: 4,
-              decoration: const InputDecoration(
-                hintText: 'Describe foliage, sunlight requirements, watering tips, and root health…',
+              decoration: InputDecoration(
+                hintText: context.tr(
+                  'Describe foliage, sunlight requirements, watering tips, and root health…',
+                ),
                 alignLabelWithHint: true,
               ),
             ),
@@ -264,11 +288,11 @@ class _AddPlantScreenState extends State<AddPlantScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Column(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Available in Stock',
+                        context.tr('Available in Stock'),
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
@@ -276,7 +300,7 @@ class _AddPlantScreenState extends State<AddPlantScreen> {
                         ),
                       ),
                       Text(
-                        'Visible to plant buyers in catalog',
+                        context.tr('Visible to plant buyers in catalog'),
                         style: TextStyle(fontSize: 12, color: AppColors.muted),
                       ),
                     ],
@@ -304,14 +328,14 @@ class _AddPlantScreenState extends State<AddPlantScreen> {
   }
 
   Widget _label(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 13.5,
-        fontWeight: FontWeight.w600,
-        color: AppColors.dark,
-      ),
-    ),
-  );
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+            color: AppColors.dark,
+          ),
+        ),
+      );
 }

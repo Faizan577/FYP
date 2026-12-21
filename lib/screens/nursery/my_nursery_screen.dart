@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/nursery.dart';
 import '../../models/plant.dart';
@@ -18,7 +19,8 @@ class MyNurseryScreen extends StatefulWidget {
   State<MyNurseryScreen> createState() => _MyNurseryScreenState();
 }
 
-class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProviderStateMixin {
+class _MyNurseryScreenState extends State<MyNurseryScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final _service = NurseryService();
 
@@ -81,12 +83,15 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
       builder: (_) => AlertDialog(
         backgroundColor: AppColors.cream,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Delete Plant'),
-        content: Text('Are you sure you want to remove "${plant.name}" from your nursery catalog?'),
+        title: Text(context.tr('Delete Plant')),
+        content: Text(context
+            .tr('Are you sure you want to remove "{plant}" from your nursery catalog?')
+            .replaceAll('{plant}', plant.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.muted)),
+            child: Text(context.tr('Cancel'),
+                style: const TextStyle(color: AppColors.muted)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -95,7 +100,7 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
               foregroundColor: Colors.white,
               elevation: 0,
             ),
-            child: const Text('Delete'),
+            child: Text(context.tr('Delete')),
           ),
         ],
       ),
@@ -108,7 +113,8 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Removed ${plant.name}'),
+        content: Text(
+            context.tr('Removed {plant}').replaceAll('{plant}', plant.name)),
         backgroundColor: AppColors.dark,
       ),
     );
@@ -121,7 +127,10 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Order ${order.id} marked as "$newStatus"'),
+        content: Text(context
+            .tr('Order {order} marked as "{status}"')
+            .replaceAll('{order}', order.id)
+            .replaceAll('{status}', context.tr(newStatus))),
         backgroundColor: AppColors.primary,
       ),
     );
@@ -144,8 +153,8 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Nursery details updated successfully!'),
+      SnackBar(
+        content: Text(context.tr('Nursery details updated successfully!')),
         backgroundColor: AppColors.primary,
       ),
     );
@@ -161,7 +170,7 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
         title: Text(_nursery.nurseryName),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
             icon: const Icon(Icons.refresh_rounded, color: AppColors.dark),
             onPressed: _loadNurseryData,
           ),
@@ -172,17 +181,19 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
           indicatorColor: AppColors.primary,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.muted,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-          tabs: const [
-            Tab(text: 'Overview'),
-            Tab(text: 'My Plants'),
-            Tab(text: 'Orders'),
-            Tab(text: 'Edit Nursery'),
+          labelStyle:
+              const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          tabs: [
+            Tab(text: context.tr('Overview')),
+            Tab(text: context.tr('My Plants')),
+            Tab(text: context.tr('Orders')),
+            Tab(text: context.tr('Edit Nursery')),
           ],
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.primary))
           : TabBarView(
               controller: _tabController,
               children: [
@@ -200,7 +211,8 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
   // --------------------------------------------------
   Widget _buildOverviewTab() {
     final pendingOrders = _orders.where((o) => o.status == 'Pending').length;
-    final readyOrders = _orders.where((o) => o.status == 'Ready for Pickup').length;
+    final readyOrders =
+        _orders.where((o) => o.status == 'Ready for Pickup').length;
     final completedRevenue = _orders
         .where((o) => o.status == 'Completed')
         .fold<double>(0.0, (acc, curr) => acc + curr.totalPrice);
@@ -229,14 +241,15 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppColors.sageLight,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Text(
-                      'Verified Nursery',
-                      style: TextStyle(
+                    child: Text(
+                      context.tr('Verified Nursery'),
+                      style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.primary,
@@ -245,7 +258,8 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
                   ),
                   Row(
                     children: [
-                      const Icon(Icons.star_rounded, color: Colors.amber, size: 18),
+                      const Icon(Icons.star_rounded,
+                          color: Colors.amber, size: 18),
                       const SizedBox(width: 4),
                       Text(
                         '${_nursery.rating.toStringAsFixed(1)} (${_nursery.reviewsCount})',
@@ -271,12 +285,16 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
               const SizedBox(height: 4),
               Text(
                 '${_nursery.address}, ${_nursery.city}',
-                style: const TextStyle(fontSize: 13, color: AppColors.sageLight),
+                style:
+                    const TextStyle(fontSize: 13, color: AppColors.sageLight),
               ),
               const SizedBox(height: 4),
               Text(
-                'Hours: ${_nursery.openingHours}',
-                style: const TextStyle(fontSize: 12, color: AppColors.sageLight),
+                context
+                    .tr('Hours: {hours}')
+                    .replaceAll('{hours}', _nursery.openingHours),
+                style:
+                    const TextStyle(fontSize: 12, color: AppColors.sageLight),
               ),
             ],
           ),
@@ -288,7 +306,7 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
           children: [
             _metricCard(
               title: '${_plants.length}',
-              subtitle: 'Total Plants',
+              subtitle: context.tr('Total Plants'),
               icon: Icons.local_florist_rounded,
               tint: AppColors.nurseryTint,
               accent: AppColors.primary,
@@ -296,7 +314,7 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
             const SizedBox(width: 12),
             _metricCard(
               title: '$pendingOrders',
-              subtitle: 'Pending Orders',
+              subtitle: context.tr('Pending Orders'),
               icon: Icons.hourglass_top_rounded,
               tint: Colors.amber.shade50,
               accent: Colors.amber.shade800,
@@ -308,7 +326,7 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
           children: [
             _metricCard(
               title: '$readyOrders',
-              subtitle: 'Ready for Pickup',
+              subtitle: context.tr('Ready for Pickup'),
               icon: Icons.notifications_active_outlined,
               tint: AppColors.soft,
               accent: AppColors.secondary,
@@ -316,7 +334,7 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
             const SizedBox(width: 12),
             _metricCard(
               title: 'Rs. ${completedRevenue.toStringAsFixed(0)}',
-              subtitle: 'Completed Sales',
+              subtitle: context.tr('Completed Sales'),
               icon: Icons.payments_outlined,
               tint: AppColors.farmTint,
               accent: AppColors.farmAccent,
@@ -326,16 +344,17 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
         const SizedBox(height: 24),
 
         // Quick Actions
-        const Text(
-          'Quick Actions',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.dark),
+        Text(
+          context.tr('Quick Actions'),
+          style: const TextStyle(
+              fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.dark),
         ),
         const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: PrimaryButton(
-                label: 'Add Plant',
+                label: context.tr('Add Plant'),
                 icon: Icons.add_rounded,
                 onPressed: () async {
                   final added = await Navigator.push<bool>(
@@ -351,7 +370,7 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
             const SizedBox(width: 12),
             Expanded(
               child: PrimaryButton(
-                label: 'View Orders',
+                label: context.tr('View Orders'),
                 outlined: true,
                 icon: Icons.receipt_long_rounded,
                 onPressed: () => _tabController.animateTo(2),
@@ -419,7 +438,8 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Plant', style: TextStyle(fontWeight: FontWeight.w700)),
+        label: Text(context.tr('Add Plant'),
+            style: const TextStyle(fontWeight: FontWeight.w700)),
         onPressed: () async {
           final added = await Navigator.push<bool>(
             context,
@@ -444,18 +464,24 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
                         color: AppColors.soft,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.yard_outlined, color: AppColors.primary, size: 36),
+                      child: const Icon(Icons.yard_outlined,
+                          color: AppColors.primary, size: 36),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      'No Plants Listed Yet',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.dark),
+                    Text(
+                      context.tr('No Plants Listed Yet'),
+                      style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.dark),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Tap "Add Plant" below to list saplings, indoor pots, and fruit trees for buyers.',
+                    Text(
+                      context.tr(
+                          'Tap "Add Plant" below to list saplings, indoor pots, and fruit trees for buyers.'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.muted, fontSize: 13),
+                      style:
+                          const TextStyle(color: AppColors.muted, fontSize: 13),
                     ),
                   ],
                 ),
@@ -512,18 +538,24 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
                       color: AppColors.soft,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.receipt_long_outlined, color: AppColors.primary, size: 36),
+                    child: const Icon(Icons.receipt_long_outlined,
+                        color: AppColors.primary, size: 36),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'No Orders Received',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.dark),
+                  Text(
+                    context.tr('No Orders Received'),
+                    style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.dark),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'When local plant lovers reserve plants for pickup, their orders will appear here.',
+                  Text(
+                    context.tr(
+                        'When local plant lovers reserve plants for pickup, their orders will appear here.'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.muted, fontSize: 13),
+                    style:
+                        const TextStyle(color: AppColors.muted, fontSize: 13),
                   ),
                 ],
               ),
@@ -541,7 +573,8 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
                 return OrderCard(
                   order: order,
                   isOwnerView: true,
-                  onMarkReady: () => _updateOrderStatus(order, 'Ready for Pickup'),
+                  onMarkReady: () =>
+                      _updateOrderStatus(order, 'Ready for Pickup'),
                   onMarkCompleted: () => _updateOrderStatus(order, 'Completed'),
                 );
               },
@@ -564,16 +597,15 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
           ),
         ),
         const SizedBox(height: 16),
-
         _editLabel('Street Address'),
         TextFormField(
           controller: _addressController,
           decoration: const InputDecoration(
-            prefixIcon: Icon(Icons.location_on_outlined, color: AppColors.muted),
+            prefixIcon:
+                Icon(Icons.location_on_outlined, color: AppColors.muted),
           ),
         ),
         const SizedBox(height: 16),
-
         _editLabel('Opening Hours'),
         TextFormField(
           controller: _hoursController,
@@ -582,7 +614,6 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
           ),
         ),
         const SizedBox(height: 16),
-
         _editLabel('About Nursery Description'),
         TextFormField(
           controller: _descController,
@@ -592,9 +623,8 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
           ),
         ),
         const SizedBox(height: 24),
-
         PrimaryButton(
-          label: 'Save Nursery Information',
+          label: context.tr('Save Nursery Information'),
           icon: Icons.save_rounded,
           busy: _isSavingNursery,
           onPressed: _isSavingNursery ? null : _saveNurserySettings,
@@ -604,10 +634,13 @@ class _MyNurseryScreenState extends State<MyNurseryScreen> with SingleTickerProv
   }
 
   Widget _editLabel(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(
-      text,
-      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.dark),
-    ),
-  );
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          context.tr(text),
+          style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.dark),
+        ),
+      );
 }

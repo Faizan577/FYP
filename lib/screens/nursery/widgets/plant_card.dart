@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/plant.dart';
 
@@ -94,7 +95,8 @@ class PlantCard extends StatelessWidget {
                         bottom: 6,
                         left: 6,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.9),
                             borderRadius: BorderRadius.circular(6),
@@ -123,13 +125,14 @@ class PlantCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: AppColors.nurseryTint,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              plant.category,
+                              context.tr(plant.category),
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -144,8 +147,12 @@ class PlantCard extends StatelessWidget {
                               child: Padding(
                                 padding: const EdgeInsets.all(4),
                                 child: Icon(
-                                  isWishlisted ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                  color: isWishlisted ? AppColors.gardenAccent : AppColors.muted,
+                                  isWishlisted
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  color: isWishlisted
+                                      ? AppColors.gardenAccent
+                                      : AppColors.muted,
                                   size: 20,
                                 ),
                               ),
@@ -177,7 +184,8 @@ class PlantCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.storefront_outlined, size: 13, color: AppColors.muted),
+                          const Icon(Icons.storefront_outlined,
+                              size: 13, color: AppColors.muted),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
@@ -207,7 +215,8 @@ class PlantCard extends StatelessWidget {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: plant.inStock
                                   ? AppColors.soft
@@ -215,7 +224,10 @@ class PlantCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              plant.inStock ? '${plant.quantity} in stock' : 'Out of Stock',
+                              plant.inStock
+                                  ? context.tr('{count} in stock').replaceAll(
+                                      '{count}', '${plant.quantity}')
+                                  : context.tr('Out of Stock'),
                               style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
@@ -236,28 +248,37 @@ class PlantCard extends StatelessWidget {
                             OutlinedButton.icon(
                               onPressed: onEdit,
                               icon: const Icon(Icons.edit_outlined, size: 15),
-                              label: const Text('Edit', style: TextStyle(fontSize: 12)),
+                              label: Text(context.tr('Edit'),
+                                  style: const TextStyle(fontSize: 12)),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.primary,
                                 side: const BorderSide(color: AppColors.border),
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8)),
                               ),
                             ),
                             const SizedBox(width: 8),
                             OutlinedButton.icon(
                               onPressed: onDelete,
-                              icon: const Icon(Icons.delete_outline_rounded, size: 15, color: Colors.red),
-                              label: const Text('Delete', style: TextStyle(fontSize: 12, color: Colors.red)),
+                              icon: const Icon(Icons.delete_outline_rounded,
+                                  size: 15, color: Colors.red),
+                              label: Text(context.tr('Delete'),
+                                  style: const TextStyle(
+                                      fontSize: 12, color: Colors.red)),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: Colors.red,
-                                side: BorderSide(color: Colors.red.withValues(alpha: 0.3)),
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                side: BorderSide(
+                                    color: Colors.red.withValues(alpha: 0.3)),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8)),
                               ),
                             ),
                           ],

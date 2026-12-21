@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
-import '../farmer/widgets/community_login_gate.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
+import '../../features/plant_recommendation/screens/plant_health_intro_screen.dart';
+import '../../features/plant_recommendation/screens/plant_intro_screen.dart';
+import '../../features/crop_recommendation/screens/crop_recommendation_intro_screen.dart';
+
 import '../../features/tree_recommendation/screens/tree_intro_screen.dart';
 import '../../navigation/protected_feature_navigation.dart';
 import '../../providers/auth_scope.dart';
@@ -9,15 +13,13 @@ import '../../widgets/section_heading.dart';
 import '../auth/login_screen.dart';
 import '../coming_soon_screen.dart';
 import '../farmer/become_farmer_screen.dart';
-import '../farmer/farmer_listing_screen.dart';
 import '../farmer/hire_farmer_landing_screen.dart';
-import '../farmer/widgets/login_required_dialog.dart';
-import '../help/help_guide_screen.dart';
 import '../land/offer_land_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../nursery/browse_plants_screen.dart';
 import '../nursery/my_orders_screen.dart';
 import '../nursery/nearby_nurseries_screen.dart';
+import '../nursery/nursery_gate_screen.dart';
 import '../nursery/plant_details_screen.dart';
 import '../nursery/wishlist_screen.dart';
 import '../profile/profile_screen.dart';
@@ -63,29 +65,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
           elevation: 0,
           selectedIndex: _tab,
           onDestinationSelected: (value) => setState(() => _tab = value),
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.home_outlined, color: AppColors.muted),
               selectedIcon: Icon(Icons.home_rounded, color: AppColors.primary),
-              label: 'Home',
+              label: context.tr('Home'),
             ),
             NavigationDestination(
               icon: Icon(Icons.local_florist_outlined, color: AppColors.muted),
               selectedIcon:
                   Icon(Icons.local_florist_rounded, color: AppColors.primary),
-              label: 'Plants',
+              label: context.tr('Plants'),
             ),
             NavigationDestination(
               icon: Icon(Icons.groups_outlined, color: AppColors.muted),
               selectedIcon:
                   Icon(Icons.groups_rounded, color: AppColors.primary),
-              label: 'Community',
+              label: context.tr('Community'),
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded, color: AppColors.muted),
               selectedIcon:
                   Icon(Icons.person_rounded, color: AppColors.primary),
-              label: 'Profile',
+              label: context.tr('Profile'),
             ),
           ],
         ),
@@ -103,8 +105,9 @@ class _HomeTab extends StatelessWidget {
     final auth = AuthScope.of(context);
     final user = auth.profile;
     final isGuest = auth.isGuest || (user?.isGuest ?? false);
-    final displayName =
-        isGuest ? 'Guest' : (user?.name.split(' ').first ?? 'Gardener');
+    final displayName = isGuest
+        ? context.tr('Guest')
+        : (user?.name.split(' ').first ?? context.tr('Gardener'));
 
     return SafeArea(
       child: ListView(
@@ -117,8 +120,8 @@ class _HomeTab extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Good morning,',
+                  Text(
+                    context.tr('Good morning,'),
                     style: TextStyle(
                       fontSize: 14,
                       color: AppColors.muted,
@@ -126,7 +129,7 @@ class _HomeTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Welcome, $displayName',
+                    '${context.tr('Welcome,')} $displayName',
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
@@ -174,9 +177,9 @@ class _HomeTab extends StatelessWidget {
                 const Icon(Icons.search_rounded,
                     color: AppColors.muted, size: 22),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Search plants, crops, nurseries…',
+                    context.tr('Search plants, crops, nurseries…'),
                     style: TextStyle(
                       color: AppColors.muted,
                       fontSize: 14,
@@ -222,8 +225,8 @@ class _HomeTab extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Plan your next harvest',
+                    Text(
+                      context.tr('Plan your next harvest'),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 20,
@@ -231,8 +234,10 @@ class _HomeTab extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Analyze your land with satellite insights and get tailored crop advice.',
+                    Text(
+                      context.tr(
+                        'Analyze your land with satellite insights and get tailored crop advice.',
+                      ),
                       style: TextStyle(
                         color: AppColors.sageLight,
                         fontSize: 13,
@@ -250,8 +255,8 @@ class _HomeTab extends StatelessWidget {
                           color: AppColors.sageLight,
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: const Text(
-                          'Get started',
+                        child: Text(
+                          context.tr('Get started'),
                           style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 14,
@@ -268,8 +273,8 @@ class _HomeTab extends StatelessWidget {
           const SizedBox(height: 24),
 
           // Quick Actions Row matching Figma (node 3:823)
-          const Text(
-            'Quick actions',
+          Text(
+            context.tr('Quick actions'),
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
@@ -281,35 +286,31 @@ class _HomeTab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _QuickActionTile(
-                label: 'Explore',
+                label: context.tr('Explore'),
                 icon: Icons.grid_view_rounded,
                 tint: AppColors.nurseryTint,
                 iconColor: AppColors.nurseryAccent,
                 onTap: () => _openComingSoon(context, 'Explore Baghbani'),
               ),
               _QuickActionTile(
-                label: 'Crops',
+                label: context.tr('Crops'),
                 icon: Icons.agriculture_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
                 onTap: () => _openProtected(
                   context,
-                  (_) => const ComingSoonScreen(feature: 'Crop Recommendation'),
+                  (_) => const CropRecommendationIntroScreen(),
                 ),
               ),
               _QuickActionTile(
-                label: 'Plants',
+                label: context.tr('Plants'),
                 icon: Icons.local_florist_rounded,
                 tint: AppColors.gardenTint,
                 iconColor: AppColors.gardenAccent,
-                onTap: () => _openProtected(
-                  context,
-                  (_) =>
-                      const ComingSoonScreen(feature: 'Plant Recommendation'),
-                ),
+                onTap: () => _openPlantRecommendation(context),
               ),
               _QuickActionTile(
-                label: 'Trees',
+                label: context.tr('Trees'),
                 icon: Icons.park_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
@@ -321,41 +322,30 @@ class _HomeTab extends StatelessWidget {
 
           // 🌾 FARM Section Card matching Figma (node 3:830)
           _SectionContainer(
-            title: 'Farm',
-            subtitle: 'Smart land & crop planning',
+            title: context.tr('Farm'),
+            subtitle: context.tr('Smart land & crop planning'),
             accentColor: AppColors.farmAccent,
             children: [
               FeatureRowTile(
-                title: 'Crop Recommendation',
-                subtitle: 'Match crops to your land & season',
+                title: context.tr('Crop Recommendation'),
+                subtitle: context.tr('Match crops to your land & season'),
                 icon: Icons.agriculture_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
                 showDivider: true,
                 onTap: () => _openProtected(
                   context,
-                  (_) => const ComingSoonScreen(feature: 'Crop Recommendation'),
+                  (_) => const CropRecommendationIntroScreen(),
                 ),
               ),
               FeatureRowTile(
-                title: 'Tree Recommendation',
-                subtitle: 'Choose trees suited for your climate',
+                title: context.tr('Tree Recommendation'),
+                subtitle: context.tr('Choose trees suited for your climate'),
                 icon: Icons.park_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
                 showDivider: true,
                 onTap: () => _openTreeRecommendation(context),
-              ),
-              FeatureRowTile(
-                title: 'Plantation Planning',
-                subtitle: 'Organize schedule and field layout',
-                icon: Icons.calendar_month_rounded,
-                tint: AppColors.farmTint,
-                iconColor: AppColors.farmAccent,
-                onTap: () => _openProtected(
-                  context,
-                  (_) => const ComingSoonScreen(feature: 'Plantation Planning'),
-                ),
               ),
             ],
           ),
@@ -363,33 +353,28 @@ class _HomeTab extends StatelessWidget {
 
           // 🏡 GARDEN Section Card matching Figma (node 3:838)
           _SectionContainer(
-            title: 'Garden',
-            subtitle: 'Care for your home garden',
+            title: context.tr('Garden'),
+            subtitle: context.tr('Care for your home garden'),
             accentColor: AppColors.gardenAccent,
             children: [
               FeatureRowTile(
-                title: 'Plant Recommendation',
-                subtitle: 'Find indoor and outdoor plants',
+                title: context.tr('Plant Recommendation'),
+                subtitle: context.tr('Find indoor and outdoor plants'),
                 icon: Icons.local_florist_rounded,
                 tint: AppColors.gardenTint,
                 iconColor: AppColors.gardenAccent,
                 showDivider: true,
-                onTap: () => _openProtected(
-                  context,
-                  (_) =>
-                      const ComingSoonScreen(feature: 'Plant Recommendation'),
-                ),
+                onTap: () => _openPlantRecommendation(context),
               ),
               FeatureRowTile(
-                title: 'Plant Health Analysis',
-                subtitle: 'Diagnose leaf and stem symptoms',
+                title: context.tr('Plant Health Analysis'),
+                subtitle: context.tr('Diagnose leaf and stem symptoms'),
                 icon: Icons.health_and_safety_rounded,
                 tint: AppColors.gardenTint,
                 iconColor: AppColors.gardenAccent,
                 onTap: () => _openProtected(
                   context,
-                  (_) =>
-                      const ComingSoonScreen(feature: 'Plant Health Analysis'),
+                  (_) => const PlantHealthIntroScreen(),
                 ),
               ),
             ],
@@ -398,13 +383,13 @@ class _HomeTab extends StatelessWidget {
 
           // 🌱 NURSERY Section Card matching Figma (node 3:846)
           _SectionContainer(
-            title: 'Nursery',
-            subtitle: 'Find and buy healthy plants',
+            title: context.tr('Nursery'),
+            subtitle: context.tr('Find and buy healthy plants'),
             accentColor: AppColors.nurseryAccent,
             children: [
               FeatureRowTile(
-                title: 'Browse Plants',
-                subtitle: 'Explore full catalog with prices',
+                title: context.tr('Browse Plants'),
+                subtitle: context.tr('Explore full catalog with prices'),
                 icon: Icons.yard_rounded,
                 tint: AppColors.nurseryTint,
                 iconColor: AppColors.nurseryAccent,
@@ -417,8 +402,8 @@ class _HomeTab extends StatelessWidget {
                 ),
               ),
               FeatureRowTile(
-                title: 'Nearby Nurseries',
-                subtitle: 'Locate verified nurseries near you',
+                title: context.tr('Nearby Nurseries'),
+                subtitle: context.tr('Locate verified nurseries near you'),
                 icon: Icons.storefront_rounded,
                 tint: AppColors.nurseryTint,
                 iconColor: AppColors.nurseryAccent,
@@ -430,9 +415,13 @@ class _HomeTab extends StatelessWidget {
                   ),
                 ),
               ),
+              _NurseryEntryTile(
+                userId: isGuest || user == null ? null : user.email,
+                onOpenNursery: () => _openNursery(context),
+              ),
               FeatureRowTile(
-                title: 'Wishlist',
-                subtitle: 'Save favorites for next season',
+                title: context.tr('Wishlist'),
+                subtitle: context.tr('Save favorites for next season'),
                 icon: Icons.favorite_border_rounded,
                 tint: AppColors.nurseryTint,
                 iconColor: AppColors.nurseryAccent,
@@ -447,13 +436,13 @@ class _HomeTab extends StatelessWidget {
 
           // 🤝 COMMUNITY Section Card matching Figma (node 3:854)
           _SectionContainer(
-            title: 'Community',
-            subtitle: 'Connect with farmers & landowners',
+            title: context.tr('Community'),
+            subtitle: context.tr('Connect with farmers & landowners'),
             accentColor: AppColors.communityAccent,
             children: [
               FeatureRowTile(
-                title: 'Hire Farmer',
-                subtitle: 'Find skilled farmers for your land',
+                title: context.tr('Hire Farmer'),
+                subtitle: context.tr('Find skilled farmers for your land'),
                 icon: Icons.groups_rounded,
                 tint: AppColors.communityTint,
                 iconColor: AppColors.communityAccent,
@@ -466,8 +455,8 @@ class _HomeTab extends StatelessWidget {
                 ),
               ),
               FeatureRowTile(
-                title: 'Become a Farmer',
-                subtitle: 'Offer your farming services',
+                title: context.tr('Become a Farmer'),
+                subtitle: context.tr('Offer your farming services'),
                 icon: Icons.person_add_alt_1_rounded,
                 tint: AppColors.soft,
                 iconColor: AppColors.primary,
@@ -478,26 +467,20 @@ class _HomeTab extends StatelessWidget {
                 ),
               ),
               FeatureRowTile(
-                title: 'Offer Land',
-                subtitle: 'Find farmers for your land',
+                title: context.tr('Offer a Land'),
+                subtitle: context.tr('Add new land or manage listings'),
                 icon: Icons.landscape_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
-                onTap: () async {
-                  if (await requireCommunityLogin(context,
-                      actionName: 'offer your land')) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const OfferLandScreen(),
-                      ),
-                    );
-                  }
-                },
+                showDivider: true,
+                onTap: () => _openProtected(
+                  context,
+                  (_) => const OfferLandLandingScreen(),
+                ),
               ),
               FeatureRowTile(
-                title: 'Find Land',
-                subtitle: 'Browse available farmland',
+                title: context.tr('Find Land'),
+                subtitle: context.tr('Browse available farmland'),
                 icon: Icons.search_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
@@ -527,12 +510,98 @@ class _HomeTab extends StatelessWidget {
     );
   }
 
+  Future<void> _openNursery(BuildContext context) {
+    final auth = AuthScope.of(context);
+    final destination = (_) => const NurseryGateScreen();
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: auth.isAuthenticated && !auth.isGuest
+            ? destination
+            : (_) => LoginScreen(onAuthenticated: destination),
+      ),
+    );
+  }
+
+  void _openPlantRecommendation(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const PlantIntroScreen()),
+    );
+  }
+
   void _openTreeRecommendation(BuildContext context) {
     Navigator.push(
       context,
       MaterialPageRoute<void>(builder: (_) => const TreeIntroScreen()),
     );
   }
+}
+
+class _NurseryEntryTile extends StatefulWidget {
+  const _NurseryEntryTile({
+    required this.userId,
+    required this.onOpenNursery,
+  });
+
+  final String? userId;
+  final Future<void> Function() onOpenNursery;
+
+  @override
+  State<_NurseryEntryTile> createState() => _NurseryEntryTileState();
+}
+
+class _NurseryEntryTileState extends State<_NurseryEntryTile> {
+  final _service = NurseryService();
+  Future<bool>? _hasNursery;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.of(context)?.isCurrent ?? true) {
+      _loadNurseryStatus();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _NurseryEntryTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.userId != widget.userId) _loadNurseryStatus();
+  }
+
+  void _loadNurseryStatus() {
+    final userId = widget.userId;
+    _hasNursery = userId == null
+        ? Future<bool>.value(false)
+        : _service.getUserNursery(userId).then((nursery) => nursery != null);
+  }
+
+  Future<void> _openNursery() async {
+    await widget.onOpenNursery();
+    if (mounted) setState(_loadNurseryStatus);
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+        future: _hasNursery,
+        builder: (context, snapshot) {
+          final hasNursery = snapshot.data ?? false;
+          return FeatureRowTile(
+            title: hasNursery ? 'My Nursery' : 'Add your nursery',
+            subtitle: snapshot.hasError
+                ? 'Tap to retry or manage your nursery'
+                : hasNursery
+                    ? 'Manage your registered nursery'
+                    : 'Register and manage your nursery',
+            icon: hasNursery
+                ? Icons.storefront_rounded
+                : Icons.add_business_rounded,
+            tint: AppColors.nurseryTint,
+            iconColor: AppColors.nurseryAccent,
+            showDivider: true,
+            onTap: _openNursery,
+          );
+        },
+      );
 }
 
 class _SectionContainer extends StatelessWidget {
@@ -663,18 +732,18 @@ class _PlantsExploreTabState extends State<_PlantsExploreTab> {
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
             // Header
-            const Text(
-              'Plants & Nurseries',
-              style: TextStyle(
+            Text(
+              context.tr('Plants & Nurseries'),
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w800,
                 color: AppColors.dark,
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Buy plants, find nurseries, grow your garden',
-              style: TextStyle(fontSize: 13.5, color: AppColors.muted),
+            Text(
+              context.tr('Buy plants, find nurseries, grow your garden'),
+              style: const TextStyle(fontSize: 13.5, color: AppColors.muted),
             ),
             const SizedBox(height: 20),
 
@@ -955,7 +1024,7 @@ class _PlantsExploreTabState extends State<_PlantsExploreTab> {
                 Icon(icon, color: color, size: 22),
                 const SizedBox(height: 4),
                 Text(
-                  label,
+                  context.tr(label),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 11,
@@ -990,7 +1059,7 @@ class _PlantsExploreTabState extends State<_PlantsExploreTab> {
               Text(emoji, style: const TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
               Text(
-                category,
+                context.tr(category),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -1024,12 +1093,9 @@ class _CommunityExploreTab extends StatelessWidget {
   const _CommunityExploreTab();
   @override
   Widget build(BuildContext context) {
-    final auth = AuthScope.of(context);
-    final isGuest = auth.isGuest || (auth.profile?.isGuest ?? false);
-
     return Scaffold(
       backgroundColor: AppColors.cream,
-      appBar: AppBar(title: const Text('Grower Community')),
+      appBar: AppBar(title: Text(context.tr('Grower Community'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
         children: [
@@ -1054,21 +1120,22 @@ class _CommunityExploreTab extends StatelessWidget {
                       color: AppColors.communityAccent, size: 28),
                 ),
                 const SizedBox(width: 14),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Agricultural Community',
-                        style: TextStyle(
+                        context.tr('Agricultural Community'),
+                        style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             color: AppColors.dark),
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'Connecting landowners, skilled farmers, and service providers across Pakistan.',
-                        style: TextStyle(
+                        context.tr(
+                            'Connecting landowners, skilled farmers, and service providers across Pakistan.'),
+                        style: const TextStyle(
                             fontSize: 12, color: AppColors.muted, height: 1.35),
                       ),
                     ],
@@ -1086,7 +1153,7 @@ class _CommunityExploreTab extends StatelessWidget {
             title: 'Hire Farmer',
             subtitle: 'Find skilled farmers for your land',
             description:
-                'Browse verified growers, view ratings & skills, and send direct hiring requests.',
+                'Browse farmer profiles, inspect skills & availability, and call or WhatsApp directly.',
             tint: AppColors.communityTint,
             accent: AppColors.communityAccent,
             buttonText: 'Browse Farmers',
@@ -1106,7 +1173,7 @@ class _CommunityExploreTab extends StatelessWidget {
             title: 'Become a Farmer',
             subtitle: 'Offer your farming services',
             description:
-                'Register your skills, daily rates, and availability to receive work requests.',
+                'Register your skills, contact info, and availability so land owners can reach you directly.',
             tint: AppColors.soft,
             accent: AppColors.primary,
             buttonText: 'Register as Farmer',
@@ -1122,24 +1189,18 @@ class _CommunityExploreTab extends StatelessWidget {
           _communityActionCard(
             context,
             icon: Icons.landscape_rounded,
-            title: 'Offer Land',
-            subtitle: 'Find farmers for your land',
+            title: 'Offer a Land',
+            subtitle: 'Add new land & manage listings',
             description:
-                'List your agricultural acreage and water resources to partner with reliable growers.',
+                'List your agricultural land with satellite boundaries and direct contact details.',
             tint: AppColors.farmTint,
             accent: AppColors.farmAccent,
-            buttonText: 'Offer Your Land',
-            onTap: () async {
-              if (await requireCommunityLogin(context,
-                  actionName: 'offer your land')) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const OfferLandScreen(),
-                  ),
-                );
-              }
-            },
+            buttonText: 'Offer a Land',
+            onTap: () => ProtectedFeatureNavigation.open(
+              context,
+              destination: (_) => const OfferLandLandingScreen(),
+              loginScreenBuilder: (dest) => LoginScreen(onAuthenticated: dest),
+            ),
           ),
           const SizedBox(height: 14),
 
@@ -1149,7 +1210,7 @@ class _CommunityExploreTab extends StatelessWidget {
             title: 'Find Land',
             subtitle: 'Browse available farmland',
             description:
-                'Explore land listings and apply for farming opportunities that suit you.',
+                'Explore land listings, view farm boundaries on satellite map, and contact owners directly.',
             tint: AppColors.farmTint,
             accent: AppColors.farmAccent,
             buttonText: 'Browse Land',
@@ -1205,7 +1266,7 @@ class _CommunityExploreTab extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        context.tr(title),
                         style: const TextStyle(
                           fontSize: 16.5,
                           fontWeight: FontWeight.w700,
@@ -1213,7 +1274,7 @@ class _CommunityExploreTab extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        subtitle,
+                        context.tr(subtitle),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -1227,7 +1288,7 @@ class _CommunityExploreTab extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              description,
+              context.tr(description),
               style: const TextStyle(
                   fontSize: 13, color: AppColors.muted, height: 1.4),
             ),
@@ -1245,7 +1306,7 @@ class _CommunityExploreTab extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14)),
                 ),
                 child: Text(
-                  buttonText,
+                  context.tr(buttonText),
                   style: const TextStyle(
                       fontWeight: FontWeight.w600, fontSize: 13.5),
                 ),

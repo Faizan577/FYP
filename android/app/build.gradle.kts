@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -5,18 +7,43 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val localMapsApiKey = providers.provider {
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (!localPropertiesFile.isFile) {
+        ""
+    } else {
+        val localProperties = Properties()
+        localPropertiesFile.inputStream().use { localProperties.load(it) }
+        localProperties.getProperty("MAPS_API_KEY").orEmpty()
+    }
+}
+
+val mapsApiKey = providers.gradleProperty("MAPS_API_KEY")
+    .orElse(providers.environmentVariable("MAPS_API_KEY"))
+    .orElse(localMapsApiKey)
+    .getOrElse("")
+
+if (mapsApiKey.isBlank()) {
+    logger.warn(
+        "MAPS_API_KEY is not configured. Google Maps will appear blank; set it in " +
+            "android/local.properties or the MAPS_API_KEY environment variable."
+    )
+}
+
 android {
     namespace = "com.baghbani.baghbani"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        }
     }
 
     defaultConfig {
@@ -28,6 +55,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
     buildTypes {

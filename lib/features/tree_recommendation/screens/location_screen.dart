@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/primary_button.dart';
 import '../models/land_location.dart';
@@ -114,15 +115,16 @@ class _LocationScreenState extends State<LocationScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
-            const Text('Where is your land?',
-                style: TextStyle(
+            Text(context.tr('Where is your land?'),
+                style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     color: AppColors.dark)),
             const SizedBox(height: 8),
-            const Text(
-                'Choose your land location to retrieve local climate data.',
-                style: TextStyle(color: AppColors.muted, height: 1.45)),
+            Text(
+                context.tr(
+                    'Choose your land location to retrieve local climate data.'),
+                style: const TextStyle(color: AppColors.muted, height: 1.45)),
             const SizedBox(height: 20),
             TreeInfoCard(
               child: InkWell(
@@ -141,17 +143,19 @@ class _LocationScreenState extends State<LocationScreen> {
                           color: AppColors.farmAccent),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Use Current Location',
+                          Text(context.tr('Use Current Location'),
                               style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.dark)),
                           SizedBox(height: 3),
-                          Text('Detect your location from device GPS',
+                          Text(
+                              context
+                                  .tr('Detect your location from device GPS'),
                               style: TextStyle(
                                   fontSize: 12, color: AppColors.muted)),
                         ],
@@ -175,8 +179,8 @@ class _LocationScreenState extends State<LocationScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Search Location',
-                      style: TextStyle(
+                  Text(context.tr('Search Location'),
+                      style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: AppColors.dark)),
@@ -188,8 +192,8 @@ class _LocationScreenState extends State<LocationScreen> {
                           controller: _queryController,
                           textInputAction: TextInputAction.search,
                           onSubmitted: (_) => _search(),
-                          decoration: const InputDecoration(
-                            hintText: 'Search your land location',
+                          decoration: InputDecoration(
+                            hintText: context.tr('Search your land location'),
                             prefixIcon: Icon(Icons.search_rounded),
                           ),
                         ),
@@ -215,14 +219,14 @@ class _LocationScreenState extends State<LocationScreen> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!,
+              Text(context.tr(_error!),
                   style:
                       const TextStyle(color: Color(0xFFB3261E), fontSize: 13)),
             ],
             if (_results.isNotEmpty) ...[
               const SizedBox(height: 20),
-              const Text('Search results',
-                  style: TextStyle(
+              Text(context.tr('Search results'),
+                  style: const TextStyle(
                       fontWeight: FontWeight.w700, color: AppColors.dark)),
               const SizedBox(height: 8),
               for (final location in _results)
@@ -247,7 +251,7 @@ class _LocationScreenState extends State<LocationScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_selected!.label,
+                    Text(context.tr(_selected!.label),
                         style: const TextStyle(
                             fontSize: 13, color: AppColors.muted)),
                     const SizedBox(height: 6),
@@ -262,7 +266,7 @@ class _LocationScreenState extends State<LocationScreen> {
             ],
             const SizedBox(height: 24),
             PrimaryButton(
-                label: 'Continue',
+                label: context.tr('Continue'),
                 onPressed: _selected == null ? null : _continue),
           ],
         ),

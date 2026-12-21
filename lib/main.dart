@@ -12,5 +12,8 @@ Future<void> main() async {
   }
   final auth = AuthController(AuthService());
   await auth.restore();
+  debugPrint(
+    '[Startup] Authentication restored from SQLite: ${auth.isAuthenticated}',
+  );
   runApp(BaghbaniApp(auth: auth));
 }

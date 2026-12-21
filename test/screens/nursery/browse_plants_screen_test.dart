@@ -5,11 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/sqlite_test_setup.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => initializeSqliteForTests('browse-plants'));
 
   testWidgets('loads the plant catalog when opened', (tester) async {
     SharedPreferences.setMockInitialValues({});
+    await prepareDatabaseForWidgetTest(tester);
     final controller = AuthController(AuthService());
 
     await tester.pumpWidget(

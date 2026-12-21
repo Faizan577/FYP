@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/plant_order.dart';
 
@@ -79,7 +80,8 @@ class OrderCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: statusBg,
                   borderRadius: BorderRadius.circular(10),
@@ -98,7 +100,7 @@ class OrderCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      order.status,
+                      context.tr(order.status),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -122,7 +124,8 @@ class OrderCard extends StatelessWidget {
                   color: AppColors.soft,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(Icons.local_florist_rounded, color: AppColors.primary, size: 26),
+                child: const Icon(Icons.local_florist_rounded,
+                    color: AppColors.primary, size: 26),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -139,8 +142,9 @@ class OrderCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Quantity: ${order.quantity} • ${order.paymentMethod}',
-                      style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+                      '${context.tr('Quantity:')} ${order.quantity} • ${context.tr(order.paymentMethod)}',
+                      style: const TextStyle(
+                          fontSize: 12.5, color: AppColors.muted),
                     ),
                   ],
                 ),
@@ -170,11 +174,15 @@ class OrderCard extends StatelessWidget {
                 if (isOwnerView) ...[
                   Row(
                     children: [
-                      const Icon(Icons.person_outline, size: 14, color: AppColors.muted),
+                      const Icon(Icons.person_outline,
+                          size: 14, color: AppColors.muted),
                       const SizedBox(width: 6),
                       Text(
-                        'Buyer: ${order.buyerName} (${order.buyerPhone})',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.dark),
+                        '${context.tr('Buyer:')} ${order.buyerName} (${order.buyerPhone})',
+                        style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.dark),
                       ),
                     ],
                   ),
@@ -182,28 +190,35 @@ class OrderCard extends StatelessWidget {
                 ],
                 Row(
                   children: [
-                    const Icon(Icons.storefront_outlined, size: 14, color: AppColors.muted),
+                    const Icon(Icons.storefront_outlined,
+                        size: 14, color: AppColors.muted),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'Pickup: ${order.pickupAddress}',
-                        style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                        '${context.tr('Pickup:')} ${order.pickupAddress}',
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.muted),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
                 ),
-                if (order.pickupNotes != null && order.pickupNotes!.isNotEmpty) ...[
+                if (order.pickupNotes != null &&
+                    order.pickupNotes!.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.chat_bubble_outline_rounded, size: 14, color: AppColors.muted),
+                      const Icon(Icons.chat_bubble_outline_rounded,
+                          size: 14, color: AppColors.muted),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'Note: "${order.pickupNotes}"',
-                          style: const TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: AppColors.muted),
+                          '${context.tr('Note:')} "${order.pickupNotes}"',
+                          style: const TextStyle(
+                              fontSize: 11.5,
+                              fontStyle: FontStyle.italic,
+                              color: AppColors.muted),
                         ),
                       ),
                     ],
@@ -214,7 +229,9 @@ class OrderCard extends StatelessWidget {
           ),
 
           // Action Buttons for Nursery Owner
-          if (isOwnerView && order.status != 'Completed' && order.status != 'Cancelled') ...[
+          if (isOwnerView &&
+              order.status != 'Completed' &&
+              order.status != 'Cancelled') ...[
             const SizedBox(height: 12),
             Row(
               children: [
@@ -222,13 +239,17 @@ class OrderCard extends StatelessWidget {
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: onMarkReady,
-                      icon: const Icon(Icons.notifications_active_outlined, size: 16),
-                      label: const Text('Ready for Pickup', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      icon: const Icon(Icons.notifications_active_outlined,
+                          size: 16),
+                      label: Text(context.tr('Ready for Pickup'),
+                          style: const TextStyle(
+                              fontSize: 12.5, fontWeight: FontWeight.w700)),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.secondary,
                         foregroundColor: Colors.white,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
                     ),
@@ -238,13 +259,17 @@ class OrderCard extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: onMarkCompleted,
-                    icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
-                    label: const Text('Completed', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    icon: const Icon(Icons.check_circle_outline_rounded,
+                        size: 16),
+                    label: Text(context.tr('Completed'),
+                        style: const TextStyle(
+                            fontSize: 12.5, fontWeight: FontWeight.w700)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
                   ),

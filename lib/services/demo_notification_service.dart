@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'community_dao.dart';
+import 'database_service.dart';
+
 class DemoNotification {
   const DemoNotification({
     required this.userId,
@@ -33,7 +36,12 @@ class DemoNotification {
 }
 
 class DemoNotificationService {
+  DemoNotificationService({DatabaseService? databaseService})
+      : _dao = CommunityDao(databaseService ?? DatabaseService());
+
   static const _notificationsKey = 'baghbani.demo_notifications';
+  final CommunityDao _dao;
+  Future<void>? _initializing;
 
   Future<void> add({
     required String userId,
@@ -41,29 +49,70 @@ class DemoNotificationService {
     required String body,
     required DateTime createdAt,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final notifications = prefs.getStringList(_notificationsKey) ?? [];
-    notifications.insert(
-      0,
-      jsonEncode(
-        DemoNotification(
-          userId: userId,
-          title: title,
-          body: body,
-          createdAt: createdAt,
-        ).toJson(),
+    await _ensureInitialized();
+    await _dao.addNotification(
+      DemoNotificationRecord(
+        userId: userId,
+        title: title,
+        body: body,
+        createdAt: createdAt,
       ),
     );
-    await prefs.setStringList(_notificationsKey, notifications);
   }
 
   Future<List<DemoNotification>> getForUser(String userId) async {
+    await _ensureInitialized();
+    final records = await _dao.getNotificationsForUser(userId);
+    return records
+        .map(
+          (record) => DemoNotification(
+            userId: record.userId,
+            title: record.title,
+            body: record.body,
+            createdAt: record.createdAt,
+          ),
+        )
+        .toList();
+  }
+
+  Future<void> close() => _dao.close();
+
+  Future<void> _ensureInitialized() async {
+    final pending = _initializing;
+    if (pending != null) {
+      await pending;
+      return;
+    }
+
+    final initialization = _initializeDatabase();
+    _initializing = initialization;
+    try {
+      await initialization;
+    } catch (_) {
+      _initializing = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _initializeDatabase() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getStringList(_notificationsKey) ?? [];
-    return raw
-        .map((item) =>
-            DemoNotification.fromJson(jsonDecode(item) as Map<String, dynamic>))
-        .where((item) => item.userId == userId)
+    final notifications = raw
+        .map(
+          (item) => DemoNotification.fromJson(
+            jsonDecode(item) as Map<String, dynamic>,
+          ),
+        )
+        .map(
+          (item) => DemoNotificationRecord(
+            userId: item.userId,
+            title: item.title,
+            body: item.body,
+            createdAt: item.createdAt,
+          ),
+        )
         .toList();
+    await _dao.initializeNotifications(notifications);
+    await prefs.remove(_notificationsKey);
   }
 }

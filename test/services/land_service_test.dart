@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -6,14 +8,20 @@ import 'package:baghbani/models/land_offer.dart';
 import 'package:baghbani/services/demo_notification_service.dart';
 import 'package:baghbani/services/land_service.dart';
 
+import '../helpers/sqlite_test_setup.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late LandService service;
+  var testRun = 0;
 
-  setUp(() {
+  setUp(() async {
+    await initializeSqliteForTests('land-service-${testRun++}');
     SharedPreferences.setMockInitialValues({});
     service = LandService();
   });
+
+  tearDown(() => service.close());
 
   test('provides nine available demo listings', () async {
     final lands = await service.getLands();
@@ -40,6 +48,8 @@ void main() {
       ),
     );
 
+    await service.close();
+    service = LandService();
     final lands = await service.getLands();
     final listing = lands.firstWhere((land) => land.id == 'offer_1');
 
@@ -178,5 +188,49 @@ void main() {
       service.submitApplication(application.copyWith()),
       throwsA(isA<StateError>()),
     );
+  });
+
+  test('migrates existing land offers and applications into SQLite', () async {
+    final preferences = await SharedPreferences.getInstance();
+    final offer = LandOffer(
+      id: 'legacy_offer',
+      userId: 'owner@example.com',
+      ownerName: 'Legacy Owner',
+      title: 'Legacy wheat field',
+      location: 'Lahore',
+      acreage: '6 Acres',
+      waterSource: 'Canal',
+      partnershipType: 'Crop sharing',
+      description: 'Imported offer.',
+      createdAt: DateTime(2026, 1, 1),
+    );
+    final application = LandApplication(
+      id: 'legacy_application',
+      landId: offer.id,
+      ownerUserId: offer.userId,
+      farmerUserId: 'farmer@example.com',
+      message: 'Imported application.',
+      status: LandApplication.pending,
+      createdAt: DateTime(2026, 1, 2),
+    );
+    await preferences.setStringList(
+      'baghbani.land_offers',
+      [jsonEncode(offer.toJson())],
+    );
+    await preferences.setStringList(
+      'baghbani.land_applications',
+      [jsonEncode(application.toJson())],
+    );
+
+    final listing = (await service.getLandsByOwner(offer.userId)).single;
+    expect(listing.id, offer.id);
+    expect(
+      (await service.getApplicationsByFarmer(application.farmerUserId))
+          .single
+          .id,
+      application.id,
+    );
+    expect(preferences.getStringList('baghbani.land_offers'), isNull);
+    expect(preferences.getStringList('baghbani.land_applications'), isNull);
   });
 }

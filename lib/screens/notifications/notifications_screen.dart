@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/auth_scope.dart';
 import '../../services/demo_notification_service.dart';
@@ -44,7 +45,7 @@ class NotificationsScreen extends StatelessWidget {
         backgroundColor: AppColors.cream,
         appBar: AppBar(
           backgroundColor: AppColors.cream,
-          title: const Text('Notifications'),
+          title: Text(context.tr('Notifications')),
           elevation: 0,
         ),
         body: FutureBuilder<List<DemoNotification>>(
@@ -54,7 +55,7 @@ class NotificationsScreen extends StatelessWidget {
             if (snapshot.hasError) {
               return Center(
                 child: Text(
-                  'Could not load notifications: ${snapshot.error}',
+                  '${context.tr('Could not load notifications:')} ${snapshot.error}',
                   style: const TextStyle(color: AppColors.muted),
                 ),
               );
@@ -121,7 +122,7 @@ class NotificationsScreen extends StatelessWidget {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    item.title,
+                                    context.tr(item.title),
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: item.unread
@@ -144,7 +145,7 @@ class NotificationsScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              item.body,
+                              context.tr(item.body),
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: AppColors.muted,
@@ -153,7 +154,7 @@ class NotificationsScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              item.time,
+                              context.tr(item.time),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 color: AppColors.muted.withValues(alpha: 0.8),

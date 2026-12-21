@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/primary_button.dart';
 import '../models/land_area_unit.dart';
@@ -57,21 +58,25 @@ class _PlantationPlanScreenState extends State<PlantationPlanScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
-          const Text('Plan your tree layout',
-              style: TextStyle(
+          Text(context.tr('Plan your tree layout'),
+              style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: AppColors.dark)),
           const SizedBox(height: 8),
-          Text('Estimate planting capacity for ${widget.location.name}.',
+          Text(
+              context
+                  .tr('Estimate planting capacity for {location}.')
+                  .replaceAll('{location}', widget.location.name),
               style: const TextStyle(color: AppColors.muted, height: 1.4)),
           const SizedBox(height: 20),
           TreeInfoCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Recommended tree',
-                    style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(context.tr('Recommended tree'),
+                    style:
+                        const TextStyle(fontSize: 12, color: AppColors.muted)),
                 const SizedBox(height: 5),
                 Text(tree.name,
                     style: const TextStyle(
@@ -82,11 +87,17 @@ class _PlantationPlanScreenState extends State<PlantationPlanScreen> {
                     style: const TextStyle(
                         fontStyle: FontStyle.italic, color: AppColors.muted)),
                 const SizedBox(height: 14),
-                Text('Spacing: ${tree.spacingDisplay}',
+                Text(
+                    context
+                        .tr('Spacing: {spacing}')
+                        .replaceAll('{spacing}', tree.spacingDisplay),
                     style: const TextStyle(
                         fontWeight: FontWeight.w600, color: AppColors.dark)),
                 Text(
-                    'Calculation uses ${tree.spacingMeters.toStringAsFixed(2)} m average spacing.',
+                    context
+                        .tr('Calculation uses {spacing} m average spacing.')
+                        .replaceAll(
+                            '{spacing}', tree.spacingMeters.toStringAsFixed(2)),
                     style:
                         const TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
@@ -99,14 +110,14 @@ class _PlantationPlanScreenState extends State<PlantationPlanScreen> {
               controller: _areaController,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                  labelText: 'Land Area',
-                  hintText: 'Enter land area',
+              decoration: InputDecoration(
+                  labelText: context.tr('Land Area'),
+                  hintText: context.tr('Enter land area'),
                   prefixIcon: Icon(Icons.square_foot_rounded)),
               validator: (value) {
                 final area = double.tryParse(value?.trim() ?? '');
                 if (area == null || !area.isFinite || area <= 0) {
-                  return 'Enter a land area greater than zero.';
+                  return context.tr('Enter a land area greater than zero.');
                 }
                 return null;
               },
@@ -115,10 +126,11 @@ class _PlantationPlanScreenState extends State<PlantationPlanScreen> {
           const SizedBox(height: 12),
           DropdownButtonFormField<LandAreaUnit>(
             initialValue: _areaUnit,
-            decoration: const InputDecoration(labelText: 'Unit'),
+            decoration: InputDecoration(labelText: context.tr('Unit')),
             items: [
               for (final unit in LandAreaUnit.values)
-                DropdownMenuItem(value: unit, child: Text(unit.label)),
+                DropdownMenuItem(
+                    value: unit, child: Text(context.tr(unit.label))),
             ],
             onChanged: (unit) {
               if (unit == null) return;
@@ -131,7 +143,7 @@ class _PlantationPlanScreenState extends State<PlantationPlanScreen> {
           ),
           const SizedBox(height: 16),
           PrimaryButton(
-              label: 'Calculate tree count',
+              label: context.tr('Calculate tree count'),
               icon: Icons.calculate_outlined,
               onPressed: _calculate),
           if (_treeCount != null) ...[
@@ -140,23 +152,52 @@ class _PlantationPlanScreenState extends State<PlantationPlanScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Estimated tree count',
-                      style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                  Text(context.tr('Estimated tree count'),
+                      style: const TextStyle(
+                          fontSize: 13, color: AppColors.muted)),
                   const SizedBox(height: 4),
-                  Text('$_treeCount trees',
+                  Text(
+                      context
+                          .tr('{count} trees')
+                          .replaceAll('{count}', '$_treeCount'),
                       style: const TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w700,
                           color: AppColors.primary)),
                   const SizedBox(height: 10),
                   Text(
-                    'Plant ${tree.name} at about ${tree.spacingMeters.toStringAsFixed(2)} m spacing across ${double.parse(_areaController.text.trim()).toStringAsFixed(2)} ${_areaUnit.label} (${_convertedAreaSquareMeters!.toStringAsFixed(0)} m²).',
+                    context
+                        .tr(
+                            'Plant {tree} at about {spacing} m spacing across {area} {unit} ({squareMeters} m²).')
+                        .replaceAll('{tree}', tree.name)
+                        .replaceAll(
+                            '{spacing}', tree.spacingMeters.toStringAsFixed(2))
+                        .replaceAll(
+                            '{area}',
+                            double.parse(_areaController.text.trim())
+                                .toStringAsFixed(2))
+                        .replaceAll('{unit}', context.tr(_areaUnit.label))
+                        .replaceAll('{squareMeters}',
+                            _convertedAreaSquareMeters!.toStringAsFixed(0)),
                     style: const TextStyle(
                         fontSize: 13, height: 1.45, color: AppColors.dark),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${widget.recommendation.suitabilityPercent}% climate suitability · Irrigation ${widget.irrigationAvailable ? 'available' : 'not available'}${widget.soilPH == null ? '' : ' · Soil pH ${widget.soilPH!.toStringAsFixed(1)}'}',
+                    context
+                            .tr(
+                                '{percent}% climate suitability · Irrigation: {availability}')
+                            .replaceAll('{percent}',
+                                '${widget.recommendation.suitabilityPercent}')
+                            .replaceAll(
+                                '{availability}',
+                                context.tr(widget.irrigationAvailable
+                                    ? 'available'
+                                    : 'not available')) +
+                        (widget.soilPH == null
+                            ? ''
+                            : context.tr(' · Soil pH: {ph}').replaceAll(
+                                '{ph}', widget.soilPH!.toStringAsFixed(1))),
                     style:
                         const TextStyle(fontSize: 12, color: AppColors.muted),
                   ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/nursery.dart';
 import '../../models/plant.dart';
@@ -22,7 +23,6 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
   final _service = NurseryService();
   Nursery? _nursery;
   bool _isWishlisted = false;
-  bool _isLoadingNursery = true;
 
   @override
   void initState() {
@@ -46,7 +46,6 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
     setState(() {
       _nursery = results[0] as Nursery?;
       _isWishlisted = results[1] as bool;
-      _isLoadingNursery = false;
     });
   }
 
@@ -64,7 +63,8 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
     }
 
     final userId = auth.profile?.email ?? 'user';
-    final nowInWishlist = await _service.toggleWishlist(userId, widget.plant.id);
+    final nowInWishlist =
+        await _service.toggleWishlist(userId, widget.plant.id);
 
     if (!mounted) return;
     setState(() => _isWishlisted = nowInWishlist);
@@ -72,7 +72,9 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          nowInWishlist ? 'Saved to Wishlist' : 'Removed from Wishlist',
+          context.tr(
+            nowInWishlist ? 'Saved to Wishlist' : 'Removed from Wishlist',
+          ),
         ),
         duration: const Duration(seconds: 2),
         backgroundColor: AppColors.primary,
@@ -83,7 +85,8 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
   void _onBuyNow() {
     ProtectedFeatureNavigation.open(
       context,
-      destination: (_) => BuyPlantScreen(plant: widget.plant, nursery: _nursery),
+      destination: (_) =>
+          BuyPlantScreen(plant: widget.plant, nursery: _nursery),
       loginScreenBuilder: (destination) =>
           LoginScreen(onAuthenticated: destination),
     );
@@ -98,12 +101,14 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('Plant Details'),
+        title: Text(context.tr('Plant Details')),
         actions: [
           IconButton(
             onPressed: _toggleWishlist,
             icon: Icon(
-              _isWishlisted ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+              _isWishlisted
+                  ? Icons.favorite_rounded
+                  : Icons.favorite_border_rounded,
               color: _isWishlisted ? AppColors.gardenAccent : AppColors.dark,
             ),
           ),
@@ -164,7 +169,8 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                   top: 16,
                   left: 16,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       color: AppColors.primary,
                       borderRadius: BorderRadius.circular(10),
@@ -183,29 +189,44 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                   bottom: 16,
                   right: 16,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: plant.inStock ? AppColors.soft : AppColors.gardenTint,
+                      color:
+                          plant.inStock ? AppColors.soft : AppColors.gardenTint,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: plant.inStock ? AppColors.primary.withValues(alpha: 0.3) : Colors.red.withValues(alpha: 0.3),
+                        color: plant.inStock
+                            ? AppColors.primary.withValues(alpha: 0.3)
+                            : Colors.red.withValues(alpha: 0.3),
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          plant.inStock ? Icons.check_circle_rounded : Icons.info_outline,
+                          plant.inStock
+                              ? Icons.check_circle_rounded
+                              : Icons.info_outline,
                           size: 13,
-                          color: plant.inStock ? AppColors.primary : AppColors.gardenAccent,
+                          color: plant.inStock
+                              ? AppColors.primary
+                              : AppColors.gardenAccent,
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          plant.inStock ? '${plant.quantity} in stock' : 'Out of Stock',
+                          plant.inStock
+                              ? context.tr('{count} in stock').replaceAll(
+                                    '{count}',
+                                    '${plant.quantity}',
+                                  )
+                              : context.tr('Out of Stock'),
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: plant.inStock ? AppColors.primary : AppColors.gardenAccent,
+                            color: plant.inStock
+                                ? AppColors.primary
+                                : AppColors.gardenAccent,
                           ),
                         ),
                       ],
@@ -237,7 +258,7 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            plant.name,
+                            context.tr(plant.name),
                             style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
@@ -268,9 +289,10 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                             color: AppColors.primary,
                           ),
                         ),
-                        const Text(
-                          'Per Plant Unit',
-                          style: TextStyle(fontSize: 11, color: AppColors.muted),
+                        Text(
+                          context.tr('Per Plant Unit'),
+                          style:
+                              TextStyle(fontSize: 11, color: AppColors.muted),
                         ),
                       ],
                     ),
@@ -281,11 +303,23 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                 // Key Plant Specs Badges
                 Row(
                   children: [
-                    _specBadge(icon: Icons.height_rounded, label: 'Plant Size', value: plant.height),
+                    _specBadge(
+                      icon: Icons.height_rounded,
+                      label: 'Plant Size',
+                      value: plant.height,
+                    ),
                     const SizedBox(width: 10),
-                    _specBadge(icon: Icons.star_rounded, label: 'Quality Rating', value: '${plant.rating.toStringAsFixed(1)} ★'),
+                    _specBadge(
+                      icon: Icons.star_rounded,
+                      label: 'Quality Rating',
+                      value: '${plant.rating.toStringAsFixed(1)} ★',
+                    ),
                     const SizedBox(width: 10),
-                    _specBadge(icon: Icons.storefront_rounded, label: 'Order Type', value: 'Pickup'),
+                    _specBadge(
+                      icon: Icons.storefront_rounded,
+                      label: 'Order Type',
+                      value: 'Pickup',
+                    ),
                   ],
                 ),
               ],
@@ -304,12 +338,13 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.notes_rounded, color: AppColors.primary, size: 20),
+                    Icon(Icons.notes_rounded,
+                        color: AppColors.primary, size: 20),
                     SizedBox(width: 8),
                     Text(
-                      'About this Plant',
+                      context.tr('About this Plant'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -343,12 +378,13 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.water_drop_outlined, color: AppColors.primary, size: 20),
+                    Icon(Icons.water_drop_outlined,
+                        color: AppColors.primary, size: 20),
                     SizedBox(width: 8),
                     Text(
-                      'Care Recommendations',
+                      context.tr('Care Recommendations'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -360,22 +396,30 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                 const SizedBox(height: 14),
                 _careRow(
                   icon: Icons.wb_sunny_outlined,
-                  title: 'Sunlight',
+                  title: context.tr('Sunlight'),
                   desc: plant.category == 'Indoor'
-                      ? 'Bright indirect light. Protect from harsh afternoon sun.'
-                      : 'Full sun to partial shade (4-6 hours direct light).',
+                      ? context.tr(
+                          'Bright indirect light. Protect from harsh afternoon sun.',
+                        )
+                      : context.tr(
+                          'Full sun to partial shade (4-6 hours direct light).',
+                        ),
                 ),
                 const SizedBox(height: 10),
                 _careRow(
                   icon: Icons.opacity_outlined,
-                  title: 'Watering',
-                  desc: 'Water thoroughly when the top 1-2 inches of soil feel dry.',
+                  title: context.tr('Watering'),
+                  desc: context.tr(
+                    'Water thoroughly when the top 1-2 inches of soil feel dry.',
+                  ),
                 ),
                 const SizedBox(height: 10),
                 _careRow(
                   icon: Icons.compost_outlined,
-                  title: 'Soil & Feeding',
-                  desc: 'Well-draining potting mix with organic compost or perlite.',
+                  title: context.tr('Soil & Feeding'),
+                  desc: context.tr(
+                    'Well-draining potting mix with organic compost or perlite.',
+                  ),
                 ),
               ],
             ),
@@ -393,12 +437,13 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.verified_outlined, color: AppColors.primary, size: 20),
+                    Icon(Icons.verified_outlined,
+                        color: AppColors.primary, size: 20),
                     SizedBox(width: 8),
                     Text(
-                      'Nursery & Pickup Location',
+                      context.tr('Nursery & Pickup Location'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -417,7 +462,8 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                         color: AppColors.nurseryTint,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.storefront_rounded, color: AppColors.primary, size: 26),
+                      child: const Icon(Icons.storefront_rounded,
+                          color: AppColors.primary, size: 26),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -434,8 +480,11 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            _nursery != null ? '${_nursery!.address}, ${_nursery!.city}' : 'Verified Local Nursery, Pakistan',
-                            style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+                            _nursery != null
+                                ? '${_nursery!.address}, ${_nursery!.city}'
+                                : 'Verified Local Nursery, Pakistan',
+                            style: const TextStyle(
+                                fontSize: 12.5, color: AppColors.muted),
                           ),
                         ],
                       ),
@@ -451,7 +500,8 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.payments_outlined, color: AppColors.primary, size: 20),
+                      const Icon(Icons.payments_outlined,
+                          color: AppColors.primary, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -469,7 +519,8 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                               _nursery?.openingHours != null
                                   ? 'Hours: ${_nursery!.openingHours}'
                                   : 'Pay when picking up your plant at the nursery counter.',
-                              style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+                              style: const TextStyle(
+                                  fontSize: 11.5, color: AppColors.muted),
                             ),
                           ],
                         ),
@@ -512,8 +563,11 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Icon(
-                  _isWishlisted ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                  color: _isWishlisted ? AppColors.gardenAccent : AppColors.dark,
+                  _isWishlisted
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color:
+                      _isWishlisted ? AppColors.gardenAccent : AppColors.dark,
                   size: 24,
                 ),
               ),
@@ -523,7 +577,7 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
             // Buy Now Button
             Expanded(
               child: PrimaryButton(
-                label: 'Buy Now',
+                label: context.tr('Buy Now'),
                 icon: Icons.shopping_bag_outlined,
                 onPressed: plant.inStock ? _onBuyNow : null,
               ),
@@ -534,7 +588,8 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
     );
   }
 
-  Widget _specBadge({required IconData icon, required String label, required String value}) {
+  Widget _specBadge(
+      {required IconData icon, required String label, required String value}) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
@@ -548,7 +603,7 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
             Icon(icon, color: AppColors.primary, size: 18),
             const SizedBox(height: 4),
             Text(
-              label,
+              context.tr(label),
               style: const TextStyle(fontSize: 10.5, color: AppColors.muted),
             ),
             const SizedBox(height: 2),
@@ -568,7 +623,8 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
     );
   }
 
-  Widget _careRow({required IconData icon, required String title, required String desc}) {
+  Widget _careRow(
+      {required IconData icon, required String title, required String desc}) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -577,9 +633,13 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
         Expanded(
           child: RichText(
             text: TextSpan(
-              style: const TextStyle(fontSize: 13, color: AppColors.dark, height: 1.4),
+              style: const TextStyle(
+                  fontSize: 13, color: AppColors.dark, height: 1.4),
               children: [
-                TextSpan(text: '$title: ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                TextSpan(
+                  text: '${context.tr(title)}: ',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
                 TextSpan(text: desc),
               ],
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/plant.dart';
 import '../../navigation/protected_feature_navigation.dart';
@@ -141,8 +142,11 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
       SnackBar(
         content: Text(
           nowInWishlist
-              ? 'Added ${plant.name} to Wishlist'
-              : 'Removed from Wishlist',
+              ? context.tr('Added {plant} to Wishlist').replaceAll(
+                    '{plant}',
+                    context.tr(plant.name),
+                  )
+              : context.tr('Removed from Wishlist'),
         ),
         duration: const Duration(seconds: 2),
         backgroundColor: AppColors.primary,
@@ -154,7 +158,7 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
   Widget build(BuildContext context) {
     final title = widget.initialNurseryName != null
         ? widget.initialNurseryName!
-        : 'Browse Plants';
+        : context.tr('Browse Plants');
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -164,7 +168,7 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
         title: Text(title),
         actions: [
           IconButton(
-            tooltip: 'Nearby Nurseries',
+            tooltip: context.tr('Nearby Nurseries'),
             icon: const Icon(Icons.storefront_rounded, color: AppColors.dark),
             onPressed: () => Navigator.push(
               context,
@@ -174,7 +178,7 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Wishlist',
+            tooltip: context.tr('Wishlist'),
             icon: const Icon(Icons.favorite_outline_rounded,
                 color: AppColors.dark),
             onPressed: () => ProtectedFeatureNavigation.open(
@@ -207,8 +211,10 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
                   Expanded(
                     child: TextField(
                       controller: _searchController,
-                      decoration: const InputDecoration(
-                        hintText: 'Search plants, indoor, fruit saplings…',
+                      decoration: InputDecoration(
+                        hintText: context.tr(
+                          'Search plants, indoor, fruit saplings…',
+                        ),
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
@@ -242,7 +248,7 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
                 final cat = _categories[i];
                 final isSelected = _selectedCategory == cat;
                 return ChoiceChip(
-                  label: Text(cat),
+                  label: Text(context.tr(cat)),
                   selected: isSelected,
                   selectedColor: AppColors.primary,
                   backgroundColor: AppColors.white,
@@ -274,7 +280,7 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${_plants.length} Plants Available',
+                  '${_plants.length} ${context.tr('Plants Available')}',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -282,7 +288,7 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
                   ),
                 ),
                 Text(
-                  'Cash on Pickup Available',
+                  context.tr('Cash on Pickup Available'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -352,8 +358,8 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
                 size: 42,
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Could not load plants',
+              Text(
+                context.tr('Could not load plants'),
                 style: TextStyle(
                   color: AppColors.dark,
                   fontSize: 16,
@@ -361,8 +367,8 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Check your connection and try again.',
+              Text(
+                context.tr('Check your connection and try again.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.muted, fontSize: 13),
               ),
@@ -370,7 +376,7 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
               TextButton.icon(
                 onPressed: _loadData,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try Again'),
+                label: Text(context.tr('Try Again')),
               ),
             ],
           ),
@@ -397,8 +403,8 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'No Plants Found',
+              Text(
+                context.tr('No Plants Found'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -406,8 +412,10 @@ class _BrowsePlantsScreenState extends State<BrowsePlantsScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Try selecting another category or clear your search keywords.',
+              Text(
+                context.tr(
+                  'Try selecting another category or clear your search keywords.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     color: AppColors.muted, fontSize: 13, height: 1.4),

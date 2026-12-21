@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../navigation/protected_feature_navigation.dart';
 import '../../providers/auth_scope.dart';
@@ -44,9 +45,12 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-                'Invalid email or password. Please try again or create an account.'),
+              context.tr(
+                'Invalid email or password. Please try again or create an account.',
+              ),
+            ),
             backgroundColor: AppColors.gardenAccent,
           ),
         );
@@ -55,8 +59,10 @@ class _LoginScreenState extends State<LoginScreen> {
       debugPrint('Login failed: $error');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to log in right now. Please try again.'),
+        SnackBar(
+          content: Text(
+            context.tr('Unable to log in right now. Please try again.'),
+          ),
           backgroundColor: AppColors.gardenAccent,
         ),
       );
@@ -80,8 +86,8 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const BaghbaniLogo(size: 42),
               const SizedBox(height: 18),
-              const Text(
-                'Welcome back',
+              Text(
+                context.tr('Welcome back'),
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w700,
@@ -89,29 +95,31 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Log in to continue to your account',
+              Text(
+                context.tr('Log in to continue to your account'),
                 style: TextStyle(color: AppColors.muted, fontSize: 14.5),
               ),
               const SizedBox(height: 32),
               TextFormField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email or phone',
+                decoration: InputDecoration(
+                  labelText: context.tr('Email or phone'),
                   hintText: 'name@example.com',
-                  prefixIcon: Icon(Icons.mail_outline_rounded, color: AppColors.muted),
+                  prefixIcon:
+                      Icon(Icons.mail_outline_rounded, color: AppColors.muted),
                 ),
-                validator: _emailValidator,
+                validator: (value) => _emailValidator(value, context),
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _password,
                 obscureText: _obscure,
                 decoration: InputDecoration(
-                  labelText: 'Password',
+                  labelText: context.tr('Password'),
                   hintText: '••••••••',
-                  prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppColors.muted),
+                  prefixIcon: const Icon(Icons.lock_outline_rounded,
+                      color: AppColors.muted),
                   suffixIcon: IconButton(
                     onPressed: () => setState(() => _obscure = !_obscure),
                     icon: Icon(
@@ -123,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 validator: (value) => value == null || value.isEmpty
-                    ? 'Enter your password'
+                    ? context.tr('Enter your password')
                     : null,
               ),
               Align(
@@ -135,8 +143,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       builder: (_) => const ForgotPasswordScreen(),
                     ),
                   ),
-                  child: const Text(
-                    'Forgot password?',
+                  child: Text(
+                    context.tr('Forgot password?'),
                     style: TextStyle(
                       color: AppColors.secondary,
                       fontWeight: FontWeight.w600,
@@ -146,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 14),
               PrimaryButton(
-                label: 'Log in',
+                label: context.tr('Log in'),
                 busy: auth.isLoading,
                 onPressed: auth.isLoading ? null : _submit,
               ),
@@ -154,8 +162,8 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
-                    'Don’t have an account? ',
+                  Text(
+                    context.tr('Don’t have an account? '),
                     style: TextStyle(color: AppColors.muted),
                   ),
                   TextButton(
@@ -167,8 +175,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-                    child: const Text(
-                      'Create account',
+                    child: Text(
+                      context.tr('Create account'),
                       style: TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,
@@ -190,8 +198,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       (_) => false,
                     );
                   },
-                  child: const Text(
-                    'Continue as Guest',
+                  child: Text(
+                    context.tr('Continue as guest'),
                     style: TextStyle(
                       color: AppColors.secondary,
                       fontWeight: FontWeight.w600,
@@ -207,10 +215,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-String? _emailValidator(String? value) {
-  if (value == null || value.trim().isEmpty) return 'Enter your email or phone';
+String? _emailValidator(String? value, BuildContext context) {
+  if (value == null || value.trim().isEmpty) {
+    return context.tr('Enter your email or phone');
+  }
   if (value.contains('@') && !value.contains('.')) {
-    return 'Enter a valid email address';
+    return context.tr('Enter a valid email address');
   }
   return null;
 }

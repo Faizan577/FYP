@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/localization/app_localizations.dart';
 import '../core/theme/app_theme.dart';
 
 class PrimaryButton extends StatelessWidget {
@@ -41,7 +42,7 @@ class PrimaryButton extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Text(
-                label,
+                context.tr(label),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
